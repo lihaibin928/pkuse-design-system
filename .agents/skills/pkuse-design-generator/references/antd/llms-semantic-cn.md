@@ -2,7 +2,7 @@
 Source: https://ant.design/llms-semantic-cn.md
 Captured: 2026-08-24
 Kind: component semantics
-Usage: 权威快照。生成时默认不要整份阅读，先打开 references/components/<name>.md。
+Usage: 权威快照。生成时默认不要整份阅读，先打开 references/antd/components/<name>.md。
 -->
 
 # Ant Design 组件语义化描述

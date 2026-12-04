@@ -7,7 +7,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ANTD = ROOT / "references" / "antd"
-COMPONENTS = ROOT / "references" / "components"
+# 组件摘要与两份快照同在 references/antd/ 下：快照是原文，components/ 是从中拆出的摘要
+COMPONENTS = ANTD / "components"
 CAPTURED = "2026-08-24"
 
 SKIP_SLUGS = {"_util", "changelog", "overview"}
@@ -34,23 +35,8 @@ SEM_EXAMPLE = re.compile(
     re.S | re.M,
 )
 
-PKUSE_NOTES = {
-    "button": "- 同一个决策面只保留一个主按钮，其余降为 default / link / text。\n- 危险操作用 `danger`，并配合 `Popconfirm` 或确认对话框。",
-    "table": "- 列表主界面用表格，不要用卡片宫格替代。\n- 表头和状态色走 Token；默认不做斑马纹。\n- 删除 / 批量操作必须确认，并校验权限。",
-    "form": "- 筛选条与编辑表单都用 `Form`，提交走类型化 Service。\n- 校验失败定位到字段，保留已输入内容。",
-    "modal": "- 短流程用 `Modal`；表单超出抽屉容量才用独立页。\n- 同一决策面不要并排两个主按钮。",
-    "drawer": "- 列表上的新增 / 编辑优先用 `Drawer` 或 `Modal`，不要默认拆 `/new`。",
-    "alert": "- 用语义类型表达状态，不要把整页做成成功绿。\n- 关键状态用 Alert / Result，不要只用 Tag。",
-    "tag": "- Tag 只表示分类或非关键状态，不用作主操作或危险确认。",
-    "badge": "- 状态点不能在无障碍关键流程里代替文字。",
-    "result": "- 401 与 403、404、5xx 使用不同 Result，不要收成同一条文案。",
-    "empty": "- 空数据保留查询区；区分「无数据」和「无搜索结果」。",
-    "spin": "- 加载用 Spin / Skeleton，不要换绿色骨架屏。",
-    "menu": "- 选中态只用组件语义（浅底 + 主色文字），不要自造导航皮肤。",
-    "tabs": "- 激活项用主色文字和下划线，不要给 Tab 加背景填充。",
-    "select": "- 触发器在交互前应看起来像 Input，高度与按钮对齐。",
-    "input": "- 占位符用禁用文字色；焦点态走主色描边。",
-}
+# Pkuse 对各组件的用法约定不写在这里：组件文件只保留 antd 官方内容，项目规则统一放在 references/DESIGN.md
+# 的「组件使用约定（Pkuse 叠加）」一节，各场景的页面规则在 references/case/。
 
 
 def split_by(pattern: re.Pattern[str], text: str) -> list[tuple[re.Match[str], str]]:
@@ -156,18 +142,13 @@ def render_component(slug: str, full: dict[str, str] | None, semantics: list[dic
     ]
     if source_sem:
         lines.append(f"- 语义文档：<{source_sem}>")
-    lines.append(f"- 全文快照：`../antd/llms-full-cn.txt` 中的 `## {slug}-cn`")
+    lines.append(f"- 全文快照：`../llms-full-cn.txt` 中的 `## {slug}-cn`")
     if source_sem:
-        lines.append(f"- 语义快照：`../antd/llms-semantic-cn.md` 中的 `{slug}-cn`")
+        lines.append(f"- 语义快照：`../llms-semantic-cn.md` 中的 `{slug}-cn`")
     if description:
         lines += ["", description]
     lines += ["", "## 何时使用", ""]
     lines.append((full or {}).get("when") or "官方文档未提供「何时使用」。按页面模式选择该组件，不要用自定义等价物替代。")
-    lines += ["", "## PKUSE", "", "- 视觉与 Token 遵循 `references/DESIGN.md`。"]
-    extra = PKUSE_NOTES.get(slug)
-    if extra:
-        lines.append(extra)
-    lines.append("- 需要改外观时使用下面的语义槽 `classNames` / `styles`，不要写无前缀的 `.ant-*` 选择器。")
     if (full or {}).get("demo"):
         lines += ["", "## 基本示例", "", "只保留官方第一个示例。更多 Demo 和完整 API 到全文快照中查阅。", "", full["demo"]]
     if semantics:
@@ -189,11 +170,11 @@ def render_index(items: list[tuple[str, str, str, str]]) -> str:
     lines = [
         "# 组件选用索引",
         "",
-        f"由 `scripts/split_antd_docs.py` 从 `../antd/` 快照生成（{CAPTURED}）。",
+        f"由 `scripts/split_antd_docs.py` 从上一级目录的快照生成（{CAPTURED}）。",
         "",
-        "生成页面时只打开本页和实际用到的 `references/components/<name>.md`。",
-        "不要整份阅读 `llms-full-cn.txt` 或 `llms-semantic-cn.md`。",
-        "拆分文件缺少少见 API 或示例时，再打开快照里对应的 `## <name>-cn` 章节。",
+        "生成页面时只打开本页和实际用到的 `references/antd/components/<name>.md`；本目录只保留 antd 官方内容，Pkuse 对各组件的用法约定见 `references/DESIGN.md` 的「组件使用约定」。",
+        "不要整份阅读 `../llms-full-cn.txt` 或 `../llms-semantic-cn.md`。",
+        "拆分文件缺少少见 API 或示例时，再打开上一级目录快照里对应的章节（`llms-full-cn.txt` 搜 `## <name>-cn`，`llms-semantic-cn.md` 搜 `<name>-cn Semantic`）。",
         "",
         "## 后台常用",
         "",
@@ -212,13 +193,19 @@ def render_index(items: list[tuple[str, str, str, str]]) -> str:
 def prepend_capture_header(path: Path, source: str, kind: str) -> None:
     text = path.read_text(encoding="utf-8")
     if text.startswith("<!--"):
-        return
+        # 本脚本以前写入的头部（带 Kind: 行）先摘掉再重写，保证里面的路径说明随脚本更新；
+        # 不是本脚本写的注释则原样保留，不动文件
+        end = text.find("-->")
+        head = text[: end + 3] if end != -1 else ""
+        if "Kind: " not in head:
+            return
+        text = text[end + 3:].lstrip("\n")
     header = (
         f"<!--\n"
         f"Source: {source}\n"
         f"Captured: {CAPTURED}\n"
         f"Kind: {kind}\n"
-        f"Usage: 权威快照。生成时默认不要整份阅读，先打开 references/components/<name>.md。\n"
+        f"Usage: 权威快照。生成时默认不要整份阅读，先打开 references/antd/components/<name>.md。\n"
         f"-->\n\n"
     )
     path.write_text(header + text, encoding="utf-8")
