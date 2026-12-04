@@ -4,21 +4,29 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Upload - 上传 · Pkuse Design 设计规范</title>
-  <link rel="stylesheet" href="assets/theme.css?v=125" />
+  <link rel="stylesheet" href="assets/theme.css?v=130" />
 </head>
 <body data-page="upload">
   <div class="shell">
     <nav id="site-nav"></nav>
     <main>
-<h2 id="upload">Upload - 上传</h2>
-      <p class="lead">已上传的文件列表：上传中、上传完成、上传失败三种状态同时呈现（antd Upload 的 defaultFileList）。</p>
+      <h2 id="upload">Upload - 上传</h2>
+      <p class="lead">文件上传：点击上传（Upload）与拖拽上传（Upload.Dragger）两种触发方式；文件列表包含上传中、上传完成、上传失败三种状态。</p>
 
       <div class="card">
+        <h3 style="margin-top:0">点击上传</h3>
+        <p class="note" style="margin:0 0 16px">通过按钮选择文件；文件列表中上传中、上传完成、上传失败三种状态同时呈现（antd Upload 的 defaultFileList）。</p>
         <div id="upload-mount">正在加载组件（本地依赖，约数秒）…</div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0">拖拽上传</h3>
+        <p class="note" style="margin:0 0 16px">Upload.Dragger：单击虚线框或把文件拖入即可上传，文案与样式同表单页（虚线框、浅底、圆角 8px、高 133px）。本示例在本机模拟上传进度，不发起网络请求；文件名含 fail 的文件会模拟上传失败。</p>
+        <div id="upload-dragger-mount">正在加载组件（本地依赖，约数秒）…</div>
       </div>
     </main>
   </div>
-  <script src="assets/layout.js?v=125"></script>
-  <script src="vendor/protable.js?v=125"></script>
+  <script src="assets/layout.js?v=130"></script>
+  <script src="vendor/protable.js?v=130"></script>
 </body>
 </html>

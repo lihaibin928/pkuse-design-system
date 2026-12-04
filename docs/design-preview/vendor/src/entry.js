@@ -1,4 +1,4 @@
-// 本地打包入口：渲染预览站全部真实组件演示（antd 6.7.1）
+// 本地打包入口：渲染预览站全部真实组件演示（antd 6.7.2）
 // 构建：npm install && npm run build（esbuild 产出 ../protable.js）
 const React = require('react');
 const { createRoot } = require('react-dom/client');
@@ -700,6 +700,35 @@ function renderAll() {
     ],
     children: h(Button, { icon: h(AntIcons.UploadOutlined) }, '上传')
   }));
+
+  // 拖拽上传（Upload.Dragger）：文案与样式同表单页。上传进度在本机模拟，不发起网络请求；
+  // 文件名含 fail 的文件会模拟上传失败，用来演示失败态
+  const draggerChildren = [
+    h('p', { className: 'ant-upload-drag-icon', key: 'icon' }, h(AntIcons.InboxOutlined)),
+    h('p', { className: 'ant-upload-text', key: 'text' }, '单击或拖动文件到此区域进行上传'),
+    h('p', { className: 'ant-upload-hint', key: 'hint' }, '支持单次或批量上传')
+  ];
+  const fakeRequest = ({ file, onSuccess, onProgress, onError }) => {
+    let percent = 0;
+    const timer = setInterval(() => {
+      percent += 25;
+      if (percent < 100) { onProgress({ percent }); return; }
+      clearInterval(timer);
+      if (/fail/i.test(file.name)) onError(new Error('上传失败：网络异常（示例）'));
+      else onSuccess({ ok: true });
+    }, 300);
+    return { abort: () => clearInterval(timer) };
+  };
+  function DraggerDemo({ disabled }) {
+    const [fileList, setFileList] = React.useState(disabled ? [] : [{ uid: 'demo-done', name: '需求说明书.pdf', status: 'done' }]);
+    return h(Upload.Dragger, { className: 'pk-dragger', multiple: true, disabled, fileList,
+      customRequest: fakeRequest, onChange: (info) => setFileList(info.fileList) }, draggerChildren);
+  }
+  mountDemo('upload-dragger-mount', () => h('div', null,
+    h(DraggerDemo, { key: 'default' }),
+    h('h4', { style: { margin: '24px 0 8px', fontWeight: 600 } }, '禁用'),
+    h(DraggerDemo, { key: 'disabled', disabled: true })
+  ));
 }
 
 window.__pkRender = renderAll;

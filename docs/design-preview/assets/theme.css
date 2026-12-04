@@ -312,15 +312,19 @@
 .form-card .frm .span-2 { grid-column: 1 / -1; min-width: 0; }
 .form-card .frm .ant-form-item-label > label { padding-right: 10px; color: rgba(0, 0, 0, 0.65); }
 .form-card .frm .ant-form-item-extra { margin-top: 4px; color: rgba(0, 0, 0, 0.55); font-size: 12px; line-height: 1.6; }
-/* 上传区：通栏、虚线框、浅底；内容纵向居中排列（图标 34px、主文案 14px/500、说明 12px），间距 6px */
-.form-card .frm .ant-upload-drag { background: #FAFCFF; }
-.form-card .frm .ant-upload-drag .ant-upload { padding: 22px; }
-.form-card .frm .ant-upload-drag .ant-upload-drag-container { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.form-card .frm .ant-upload-drag .ant-upload p { margin: 0; }
-.form-card .frm .ant-upload-drag .ant-upload-drag-icon { display: flex; justify-content: center; line-height: 1; }
-.form-card .frm .ant-upload-drag .ant-upload-drag-icon .anticon { color: rgba(0, 0, 0, 0.25); font-size: 34px; }
-.form-card .frm .ant-upload-drag p.ant-upload-text { color: rgba(0, 0, 0, 0.65); font-size: 14px; font-weight: 500; line-height: 22px; }
-.form-card .frm .ant-upload-drag p.ant-upload-hint { color: rgba(0, 0, 0, 0.55); font-size: 12px; line-height: 19px; }
+/* 上传区（拖拽上传）：通栏、虚线框、浅底；内容纵向居中排列（图标 34px、主文案 14px/500、说明 12px），间距 6px。
+   表单页（.form-card .frm）与上传组件页（Dragger 上的 .pk-dragger）共用同一组规则，改一处两边同步 */
+.form-card .frm .ant-upload-drag, .pk-dragger.ant-upload-wrapper .ant-upload-drag { background: #FAFCFF; }
+.form-card .frm .ant-upload-drag .ant-upload, .pk-dragger.ant-upload-wrapper .ant-upload-drag .ant-upload { padding: 22px; }
+.form-card .frm .ant-upload-drag .ant-upload-drag-container, .pk-dragger.ant-upload-wrapper .ant-upload-drag .ant-upload-drag-container { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.form-card .frm .ant-upload-drag .ant-upload p, .pk-dragger.ant-upload-wrapper .ant-upload-drag .ant-upload p { margin: 0; }
+.form-card .frm .ant-upload-drag .ant-upload-drag-icon, .pk-dragger.ant-upload-wrapper .ant-upload-drag .ant-upload-drag-icon { display: flex; justify-content: center; line-height: 1; }
+.form-card .frm .ant-upload-drag .ant-upload-drag-icon .anticon, .pk-dragger.ant-upload-wrapper .ant-upload-drag .ant-upload-drag-icon .anticon { color: rgba(0, 0, 0, 0.25); font-size: 34px; }
+.form-card .frm .ant-upload-drag p.ant-upload-text, .pk-dragger.ant-upload-wrapper .ant-upload-drag p.ant-upload-text { color: rgba(0, 0, 0, 0.65); font-size: 14px; font-weight: 500; line-height: 22px; }
+.form-card .frm .ant-upload-drag p.ant-upload-hint, .pk-dragger.ant-upload-wrapper .ant-upload-drag p.ant-upload-hint { color: rgba(0, 0, 0, 0.55); font-size: 12px; line-height: 19px; }
+/* 禁用态：上面给文字指定的颜色会盖住 antd 的禁用规则，这里按 antd 的禁用色（colorTextDisabled）补回来 */
+.form-card .frm .ant-upload-drag.ant-upload-disabled p.ant-upload-text, .pk-dragger.ant-upload-wrapper .ant-upload-drag.ant-upload-disabled p.ant-upload-text,
+.form-card .frm .ant-upload-drag.ant-upload-disabled p.ant-upload-hint, .pk-dragger.ant-upload-wrapper .ant-upload-drag.ant-upload-disabled p.ant-upload-hint { color: rgba(0, 0, 0, 0.25); }
 @media (max-width: 860px) { .form-card .frm.ant-form { grid-template-columns: 1fr; } }
 .date-panel { position: absolute; z-index: 30; width: 264px; background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-popup); padding: 8px; }
 .date-panel-head { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px 8px; }
@@ -355,10 +359,11 @@
 .field-grid .field-demo { margin-bottom: 0; }
 @media (max-width: 1000px) { .field-grid { grid-template-columns: 1fr; } }
 
-/* 布局结构示意（静态线框，非真实组件） */
+/* 布局结构示意（静态线框，非真实组件）：尺寸、配色、选中态均取自真实框架（.app-frame / .af-*） */
 .layout-mock { border: 1px solid var(--outline-variant); border-radius: 0; overflow: hidden; max-width: 880px; background: var(--surface); }
-.lm-header { height: 64px; display: flex; align-items: center; gap: 16px; padding: 0 16px; }
-.lm-header.dark { background: url("layout-header.svg") no-repeat right -4px top 0; color: var(--text); }
+.lm-header { height: 60px; display: flex; align-items: center; gap: 16px; padding: 0 16px; }
+/* 线框图顶栏只有 878px 宽：底图按真实比例（auto 112.5%）靠左放，等价于截取宽屏顶栏的左段；-3.75px 是切图 4px 出血边距换算后的值 */
+.layout-mock .lm-header { background: #EBF4FE url("header-bg.svg") no-repeat -3.75px 0 / auto 112.5%; box-shadow: 0 4px 4px rgba(0, 0, 0, 0.03); color: var(--text); }
 .lm-logo { width: 32px; height: 32px; border-radius: 6px; background: rgba(255, 255, 255, 0.9); border: 1px solid var(--outline); flex-shrink: 0; }
 .lm-menu { display: flex; align-self: stretch; align-items: center; overflow: hidden; }
 .app-frame .lm-menu-scroll nav { display: flex; align-items: stretch; align-self: stretch; flex-shrink: 0; white-space: nowrap; }
@@ -371,13 +376,18 @@
 .nav-arrow.disabled { display: none; }
 .lm-menu .nav-arrow { padding: 0; }
 .lm-menu span { display: flex; align-items: center; padding: 0 20px; }
-/* 以下两条只用于布局线框图里平铺的菜单项（直接子元素）；框架页的导航项嵌套更深，由下方 .nav-item 规则负责，避免叠出两条底线 */
-.lm-menu > .on { color: #fff; box-shadow: inset 0 -2px 0 #fff; }
-.lm-header.dark .lm-menu > .on { color: var(--primary); box-shadow: inset 0 -2px 0 var(--primary); }
+/* 以下几条只用于布局线框图里平铺的菜单项（直接子元素），取值同真实框架的 .nav-item：
+   菜单项拉伸到顶栏高度、文字垂直居中，选中项为主色文字 + 距底 9px 的 2px 主色短下划线。
+   框架页的导航项嵌套更深，由下方 .nav-item 规则负责，避免叠出两条底线 */
+.layout-mock .lm-menu > span { align-self: stretch; padding: 0 16px; color: #333; }
+.layout-mock .lm-menu > .on { position: relative; color: var(--primary); }
+.layout-mock .lm-menu > .on::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 9px; height: 2px; border-radius: 2px; background: var(--primary); }
 .lm-header .lm-tag { margin-left: auto; }
 .lm-actions { margin-left: auto; display: flex; align-items: center; gap: 14px; }
 .lm-header .lm-tag + .lm-actions, .lm-actions + .lm-tag { margin-left: 0; }
 .lm-actions + .lm-tag { margin-left: 14px; }
+/* 线框图顶栏不再有右侧操作区，标注标签靠自动外边距留在右端 */
+.layout-mock .lm-menu + .lm-tag { margin-left: auto; }
 .af-badge { font-size: 11px; line-height: 16px; padding: 1px 6px; border-radius: 4px; background: linear-gradient(135deg, #1677FF, #722ED1); color: #fff; font-weight: 600; }
 .lm-ico { width: 16px; height: 16px; display: inline-flex; color: var(--text-secondary); }
 .lm-ico svg { width: 100%; height: 100%; }
@@ -385,18 +395,19 @@
 .lm-avatar { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #1677FF, #69B1FF); color: #fff; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #fff, var(--shadow-tertiary); flex-shrink: 0; }
 .lm-tag { font-size: 11px; line-height: 16px; color: var(--text-secondary); background: var(--surface-layout); border: 1px solid var(--outline-variant); border-radius: 9999px; padding: 1px 8px; white-space: nowrap; }
 .lm-header .lm-tag { margin-left: 4px; }
-.lm-body { display: grid; grid-template-columns: 200px minmax(0, 1fr); min-height: 380px; }
-.lm-sider { border-right: 1px solid var(--outline-variant); padding: 12px 8px; font-size: 13px; }
-.lm-sider .lm-tag { margin: 0 0 8px 4px; }
-.lm-sider .item { display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 6px; }
-.lm-sider .item .caret { margin-left: auto; color: var(--text-disabled); font-size: 10px; }
-.lm-sider .item.on { background: var(--primary-bg); color: var(--primary); }
-.lm-sider .sub { padding: 5px 12px 5px 28px; color: var(--text-secondary); }
-.lm-sider .sub.on { color: var(--primary); background: var(--primary-bg); border-radius: 6px; }
-.lm-content { padding: 0; background: var(--surface-layout); display: flex; flex-direction: column; }
-.lm-content .lm-tag { display: inline-block; margin-bottom: 8px; }
-.lm-crumb { color: var(--text-secondary); font-size: 12px; margin-bottom: 8px; }
-.lm-page { flex: 1; background: #FDFDFD; border: 1px solid var(--outline-variant); border-radius: 0; padding: 16px; }
+.lm-body { display: grid; grid-template-columns: 235px minmax(0, 1fr); min-height: 380px; }
+/* 侧边菜单：取值同真实框架的 .af-sider / .af-menu-item（通栏、43px 高、项间距 6px、图标 20px 距左 31px、选中态通栏实色蓝条白字） */
+.lm-sider { position: relative; z-index: 1; padding: 13px 0; background: #F2F7FD url("layout-sider.svg") no-repeat left -12px bottom -14px; background-size: 112% 108%; box-shadow: 0 4px 7.8px rgba(0, 46, 98, 0.21); font-size: 16px; }
+.lm-sider .lm-tag { display: inline-block; margin: 0 0 8px 31px; }
+.lm-sider .item { display: flex; align-items: center; gap: 8px; height: 43px; margin-bottom: 6px; padding: 0 16px 0 31px; color: #4E5969; font-family: Inter, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 16px; font-weight: 500; }
+.lm-ico-box { width: 20px; height: 20px; border-radius: 4px; background: rgba(78, 86, 105, 0.28); flex-shrink: 0; }
+.lm-sider .item.on { background: #0C76F0; color: #fff; }
+.lm-sider .item.on .lm-ico-box { background: rgba(255, 255, 255, 0.9); }
+/* 主显示区：四周 16px、仅此区滚动，页面内容是一张白卡片 */
+.lm-content { padding: 16px; background: #F7FBFF; display: flex; flex-direction: column; }
+.lm-page { flex: 1; background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-tertiary); padding: 16px; }
+.lm-page-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.lm-crumb { color: var(--text-secondary); font-size: 12px; }
 .lm-page strong { font-weight: 600; }
 .lm-block { border: 1px dashed var(--outline); border-radius: 6px; color: var(--text-secondary); font-size: 12px; display: grid; place-items: center; }
 
