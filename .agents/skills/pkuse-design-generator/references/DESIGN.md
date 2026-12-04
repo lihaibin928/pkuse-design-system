@@ -3,12 +3,13 @@ Source / Translation of: https://ant.design/design.md
 （本文件只保留中文译文；需要英文原文时从上面的地址重新抓取）
 Captured: 2026-08-18
 Runtime baseline verified: antd 6.7.2
+（规范内容与结构和官方保持一致：front-matter 的 Token 值与官方相同，之后是官方的九个二级标题。只有 name、description 和正文里四句按 Pkuse Design 表述——「概述」开头两段、「色彩」的无障碍说明、「层级与深度」的第一句；其余正文不要改写，讲到上游库的地方仍写 Ant Design。Pkuse 自己的规则不写在这里，放 SKILL.md 的「Pkuse 生成规则」）
 -->
 
 ---
 version: alpha
-name: Ant Design
-description: 蚂蚁集团的企业级 React UI 设计系统，围绕 Natural、Certain、Meaningful、Growing 四条价值观构建。
+name: Pkuse Design
+description: 北大软件的企业级 React UI 设计系统，围绕 Natural、Certain、Meaningful、Growing 四条价值观构建。
 colors:
   primary: '#1677FF'
   success: '#52C41A'
@@ -210,53 +211,11 @@ components:
     padding: 0 7px
 ---
 
-# Pkuse Design 设计规范
+## 概述
 
-本文件是 Pkuse Design 的设计系统规范文件，由两部分组成：「Pkuse 生成规则」为部门叠加约定——所有场景通用的色彩、必守规则、组件使用约定；「Ant Design v6 基线规范」为视觉与交互基线全文（含上方 front-matter 中的全部 Design Token）。叠加规则不与基线矛盾。
+本文描述 **Pkuse Design** 的默认浅色主题。系统基于 Ant Design v6，遵循语义化版本：大版本（v5 → v6）表示设计语言重构，小版本与补丁版本保持本文稳定。主版本内每次发布的 Token 漂移见 [CHANGELOG.en-US.md](https://github.com/ant-design/ant-design/blob/master/CHANGELOG.en-US.md)。
 
-## Pkuse 生成规则
-
-以已捕获的 Ant Design v6 规范（[英文原文](https://ant.design/design.md)，中文全文见本文件「Ant Design v6 基线规范」）作为视觉与交互基线。第一版直接采用 Ant Design 默认主题，不另造品牌色。
-
-### 色彩
-
-- 品牌主色固定为 Ant Design 默认蓝 `#1677FF`（`colorPrimary`）。按钮、链接、焦点环、选中导航、激活 Tab 都用主色。
-- `#52C41A` 是 `colorSuccess`，只表示成功/正常状态，不能当品牌色、顶栏、侧栏、页面底色或主按钮。
-- 不要使用墨绿、森林绿、青绿色皮肤（例如 `#12372a`、`#176b4d`、`#f2f5f2` 这类自定义绿色壳层）。
-- 分类用预设色，状态用语义色（success / warning / error / info），主操作才用主色。
-- 使用 `ConfigProvider` 的 Token；不要硬编码颜色，也不要硬编码可用 Token 表达的间距。
-
-### 必守规则
-
-- 冲突时以 Natural、Certain、Meaningful、Growing 作为决策准则。
-- 间距对齐 4px 网格，采用默认 14px 企业后台密度。
-- 同一个决策面上只保留一个主按钮。
-- 表格、表单、导航、浮层和反馈优先使用 Ant Design 组件，不要先造自定义等价物。
-- 反馈与占位提示一律用 Ant Design 组件：应用根节点用 `App` 包裹（配合 `ConfigProvider`），提示经 `App.useApp()` 的 `message` / `modal` / `notification` 调用；禁止 `window.alert` / `window.confirm` / `window.prompt`。原型里“模块不在范围内”“表单未实现”这类占位提示也走 `message.info`，不用原生弹窗。
-- 必须覆盖 hover、focus、loading、empty、error、disabled 和无权限状态。
-- 自定义 CSS 使用应用命名空间，并配置应用级 `prefixCls` 与 CSS Variable key。
-- antd v6 组件 API 以 `color` / `variant` 模型为准：虚线按钮用 `variant="dashed"`，旧 `dashed` 布尔属性已废弃不生效。
-
-### 组件使用约定（Pkuse 叠加）
-
-Pkuse 对各组件的用法约定（不是 antd 官方内容；组件文件 `antd/components/` 只保留官方内容）。与「必守规则」重复的条目不再重列，如不用绿色皮肤、必须覆盖各种状态。
-
-- **改外观**：优先用组件的语义槽 `classNames` / `styles`，不要写无前缀的 `.ant-*` 选择器。
-- **Button**：危险操作用 `danger`，并配合 `Popconfirm` 或确认对话框；同一个决策面上只保留一个主按钮，其余降为 default / link / text。
-- **Input / Select**：占位符用禁用文字色，焦点态走主色描边；下拉触发器在交互前应看起来像 Input，高度与按钮对齐。`Select` 选项量大时（几十项以上）必须开 `showSearch` 并用 `optionFilterProp` 指定过滤字段；上百项时按语义分组建 `options`（`{ label, options: [...] }`），保持默认虚拟滚动不要关闭。
-- **Form**：筛选条与编辑表单都用 `Form`，提交走类型化 Service；校验失败定位到字段，保留已输入内容。
-- **Table**：列表主界面用表格，不要用卡片宫格替代；表头和状态色走 Token，默认不做斑马纹；删除 / 批量操作必须确认，并校验权限。
-- **Tabs / Menu**：Tabs 激活项用主色文字和下划线，不要加背景填充。antd `Menu` 组件（下拉菜单、行内导航等）的选中态只用组件语义（浅底 + 主色文字），不要自造导航皮肤；应用框架的顶栏与侧边菜单是定制样式，见 `case/app-frame.md`「应用框架」。
-- **Alert / Result / Tag / Badge**：关键状态用 Alert / Result，不要只用 Tag；401 与 403、404、5xx 使用不同的 Result，不要收成同一条文案；Tag 只表示分类或非关键状态，不用作主操作或危险确认；状态点不能在无障碍关键流程里代替文字。
-- **Empty / Spin**：空数据保留查询区，区分「无数据」和「无搜索结果」；加载用 Spin / Skeleton，不要换绿色骨架屏。
-
-## Ant Design v6 基线规范
-
-### 概述
-
-本文描述 **Ant Design v6** 的默认浅色主题。系统遵循语义化版本：大版本（v5 → v6）表示设计语言重构，小版本与补丁版本保持本文稳定。主版本内每次发布的 Token 漂移见 [CHANGELOG.en-US.md](https://github.com/ant-design/ant-design/blob/master/CHANGELOG.en-US.md)。
-
-Ant Design 是蚂蚁集团用于交付企业软件的开源设计系统，主要面向中后台控制台、看板和运营工具。系统创建于 2015 年，目的是给大型产品团队一套有主张的共同基础，使密集、数据丰富的界面不必在每个屏幕上重新决定基础规则。
+Pkuse Design 是北大软件基于 Ant Design 建立的企业级设计系统，主要面向中后台控制台、看板和运营工具。它沿用 Ant Design 的 Design Token、组件范式和四条价值观，目的是给产品团队一套有主张的共同基础，使密集、数据丰富的界面不必在每个屏幕上重新决定基础规则。
 
 四个价值观指导系统中的每一个决策：
 
@@ -265,19 +224,19 @@ Ant Design 是蚂蚁集团用于交付企业软件的开源设计系统，主要
 - **Meaningful（有意义）。** 视觉强调只留给行动。不传达信息的装饰一律去掉。
 - **Growing（生长）。** 系统可以从小表单扩到密表格、再扩到多租户管理控制台，而不失去一致性。
 
-### 色彩
+## 色彩
 
 色板由一个 **primary** 品牌种子、四个语义状态种子（`success`、`warning`、`error`、`info`），以及文字与表面的中性基色构成。种子经 `@ant-design/colors` 自动展开为背景浅色、悬停、按下和描边阶梯——改种子，整套派生色一起移动。
 
 `#1677FF` 被选为主色，因为蓝色读起来可信、专注，既没有更深海军蓝的刻板，也没有高饱和青色的俏皮。它是操作、链接、焦点环、选中导航和激活 Tab 的默认品牌色。
 
-无障碍说明：本文记录的是 Ant Design 的默认视觉 Token。部分品牌色组合（尤其是白字配 `#1677FF`，以及主文字配浅选中底）低于 WCAG AA 小字 4.5:1 对比度阈值。若需严格无障碍，通过 `ConfigProvider` 加深 `colorPrimary`，或做组件级 Token 覆盖，不要发明一次性颜色。
+无障碍说明：本文记录的是 Pkuse Design 的默认视觉 Token。部分品牌色组合（尤其是白字配 `#1677FF`，以及主文字配浅选中底）低于 WCAG AA 小字 4.5:1 对比度阈值。若需严格无障碍，通过 `ConfigProvider` 加深 `colorPrimary`，或做组件级 Token 覆盖，不要发明一次性颜色。
 
 运行时 Token 系统中的中性文字和叠层用 `rgba(0, 0, 0, α)` 表达，而不是实心灰 hex。原因是叠层：文字压在浅色卡片或彩色单元格高亮上时，实心灰会切断底色，透明黑会自然混合。四级标准透明度是 `0.88`（主文字，本文导出为 `#1F1F1F`）、`0.65`（次文字，`#595959`）、`0.45`（三级 / 描述文字），以及 `0.25`（占位 / 禁用，`#BFBFBF`）。文档中的 hex 是叠在白底上的等效结果，供需要 hex 的静态导出目标使用；能走 alpha 的下游应优先使用 `@ant-design/cssinjs` 的 `rgba()` 形式。
 
 预设色（`blue`、`purple`、`cyan`、`green`、`magenta`、`red`、`orange`、`yellow`、`volcano`、`geekblue`、`gold`、`lime`；运行时 Token 中 `pink` 是 `magenta` 的已弃用别名）只留给标签、图表和分类可视化——绝不用于主界面可操作元素。状态用功能色（`success` / `warning` / `error` / `info`），每个屏幕上最重要的那个操作才用 `primary`。
 
-### 字体
+## 字体
 
 基础字号是 **14px**，不是 16。企业控制台用信息密度换取额外易读空间——1440px 宽的窗口需要同时舒服地放下侧栏、顶栏、八列表格和详情区。14px 正文在这些栏宽下接近约 75 字符的扫视甜点。
 
@@ -285,7 +244,7 @@ Ant Design 是蚂蚁集团用于交付企业软件的开源设计系统，主要
 
 产品界面只用 **两个字重**：400（正文、控件、菜单项、Tab 标签）和 600（`fontWeightStrong` —— 标题、表头，以及任何 title 级文字）。细体（100–300）、粗体（700+）和斜体不用于界面骨架——它们会破坏系统追求的平静、确定语气。斜体只允许出现在长文本文档里。选中 / 激活态的视觉强调来自颜色和描边（边框、下划线），不是字重。
 
-### 布局
+## 布局
 
 所有间距对齐 **4px 网格**。六档间距刻度（`unit`、`xs`、`sm`、`md`、`lg`、`xl` → 4 / 4 / 8 / 16 / 24 / 32px）覆盖系统中每一个间隙、槽和内边距。Token 驱动的代码里不出现魔法数字——`padding: 11px`、`gap: 13px`；输入框水平 11px 内边距之所以存在，只因为设计早于 4px 网格，一像素迁移会牵动海量已有屏幕。
 
@@ -297,9 +256,9 @@ Ant Design 是蚂蚁集团用于交付企业软件的开源设计系统，主要
 
 永远不要在产品代码里写死 `#FFF` 或 `#FAFAFA`。读 Token。三层模型让暗色算法可以翻转表面阶梯而不拆布局。
 
-### 层级与深度
+## 层级与深度
 
-Ant Design 是 **flat-first（扁平优先）**。层级由边框和色调对比承担。阴影只出现在真正浮于上下文之上的表面。
+Pkuse Design 是 **flat-first（扁平优先）**。层级由边框和色调对比承担。阴影只出现在真正浮于上下文之上的表面。
 
 阴影 Token 由 `colorShadow` 生成，因此同一名称可适应浅色和深色主题。核心档位是：
 
@@ -317,7 +276,7 @@ Ant Design 是 **flat-first（扁平优先）**。层级由边框和色调对比
 
 缓动是预定义的：`motionEaseInOut`、`motionEaseOut`、`motionEaseIn`、`motionEaseOutBack`、`motionEaseOutCirc` 等。不要任意挑选 `transition-timing-function`。若设计需求对不上现有缓动，用 `motionEaseInOut` 然后继续。
 
-### 形状
+## 形状
 
 默认圆角是 **6px**。足够现代亲和，又小到 32px 高的按钮仍呈现干净、接近矩形的轮廓，适合密集表单。
 
@@ -330,7 +289,7 @@ Ant Design 是 **flat-first（扁平优先）**。层级由边框和色调对比
 
 全胶囊（`rounded.full`，9999px）只给圆形头像、徽标和圆点——不给按钮或标签。直角（0px）留给表格和分段控件的内边。相邻元素混用圆角是坏味道：8px 圆角的卡片里不该放 16px 圆角的按钮。
 
-### 组件
+## 组件
 
 组件原型捕捉系统最常见的表面和状态。下列每一项都对应 YAML front-matter 中的 Token 引用。
 
@@ -349,7 +308,7 @@ Ant Design 是 **flat-first（扁平优先）**。层级由边框和色调对比
 - **Tooltip** —— 高对比反相表面：`rgba(0,0,0,0.85)` 背景、白字。始终由框架定位，不要手动钉死。
 - **Dropdown menu（项悬停）** —— 悬停用 `surface-container` 填充，不改文字色。悬停提示本身已经足够。
 
-### 对与错
+## 对与错
 
 - **做** 用四条设计价值观当平局裁决。两种做法冲突时，更能让用户状态确定、更易读的那个胜出。
 - **不做** 同一表面叠两个 `primary` 色按钮。只留一个，其余降为 `default`。
@@ -362,7 +321,7 @@ Ant Design 是 **flat-first（扁平优先）**。层级由边框和色调对比
 - **做** 通过间距刻度，把每一个间隙、内边距和槽对齐 4px 网格。
 - **不做** 在产品代码里用魔法数字。刻度缺一档时，该重看设计，而不是一像素覆盖。
 
-### 定制
+## 定制
 
 上文 YAML front-matter 中的每个值都是 `defaultAlgorithm` 产出的**默认值**——浅色主题。Ant Design 主题化比替换 Design Token 更广：包含算法派生、组件级覆盖、动态切换、嵌套主题作用域、CSS 变量输出、静态 Token 消费，以及零运行时 CSS 提取。完整运行时 API 与示例见 [Customize Theme](https://ant.design/docs/react/customize-theme.md)。
 

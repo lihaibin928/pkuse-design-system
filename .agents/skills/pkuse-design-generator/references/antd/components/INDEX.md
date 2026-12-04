@@ -2,7 +2,7 @@
 
 由 `scripts/split_antd_docs.py` 从上一级目录的快照生成（2026-08-24）。
 
-生成页面时只打开本页和实际用到的 `references/antd/components/<name>.md`；本目录只保留 antd 官方内容，Pkuse 对各组件的用法约定见 `references/DESIGN.md` 的「组件使用约定」。
+生成页面时只打开本页和实际用到的 `references/antd/components/<name>.md`；本目录只保留 antd 官方内容，Pkuse 对各组件的用法约定见 `SKILL.md` 的「组件使用约定」。
 不要整份阅读 `../llms-full-cn.txt` 或 `../llms-semantic-cn.md`。
 拆分文件缺少少见 API 或示例时，再打开上一级目录快照里对应的章节（`llms-full-cn.txt` 搜 `## <name>-cn`，`llms-semantic-cn.md` 搜 `<name>-cn Semantic`）。
 

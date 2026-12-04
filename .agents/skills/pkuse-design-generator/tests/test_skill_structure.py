@@ -1,11 +1,25 @@
 # .agents/skills/pkuse-design-generator/tests/test_skill_structure.py
 from pathlib import Path
-import re
 import unittest
 
 ROOT = Path(__file__).parents[1]
-# 场景规则：case/ 下一个场景一个文件。没有 INDEX.md——入口与优先级写在 DESIGN.md 里（用户 2026-12-04 定的结构）
+# 场景规则：case/ 下一个场景一个文件。没有 INDEX.md——场景索引、读法与优先级写在 SKILL.md 里（用户 2026-12-04 定的结构）
 CASE_FILES = ("app-frame.md", "form-page.md", "list-page.md", "static-page.md")
+# DESIGN.md 的规范内容与 Ant Design 官方 design.md 保持一致：front-matter 的 Token 值与官方相同，之后是官方的九个
+# 二级标题；只有 name、description 和正文里四句自我表述按 Pkuse Design 写（用户 2026-12-04 逐处指定）。
+# Pkuse 自己的规则不在里面：「DESIGN.md 内容和 Ant Design 官方保持一致，不一致的提取到 SKILL.md」
+BASELINE_HEADINGS = [
+    "## 概述",
+    "## 色彩",
+    "## 字体",
+    "## 布局",
+    "## 层级与深度",
+    "## 形状",
+    "## 组件",
+    "## 对与错",
+    "## 定制",
+]
+PKUSE_HEADINGS = ["## Pkuse 生成规则", "### 色彩", "### 必守规则", "### 组件使用约定"]
 
 
 class SkillStructureTest(unittest.TestCase):
@@ -27,50 +41,78 @@ class SkillStructureTest(unittest.TestCase):
         self.assertGreaterEqual(len(list((ROOT / "references/antd/components").glob("*.md"))), 60)
         self.assertIn("components/INDEX.md", skill)
         self.assertIn("不要整份阅读", skill)
-        # SKILL.md 只定义边界和操作方法：场景规则的细节在 references/case/ 与 DESIGN.md，这里只留指引
+        # SKILL.md 定义边界和操作方法：场景规则的细节在 references/case/，这里只留指引和通用的 Pkuse 生成规则
         self.assertIn("references/case/", skill)
-        self.assertNotIn("235px", skill)  # 页面规则的具体数值只出现在规则文件里，SKILL.md 不重复
-        # 场景索引在 SKILL.md（用户 2026-12-04 定的结构）：每个场景文件都要列出，并写明读法与优先级
+        self.assertNotIn("235px", skill)  # 页面规则的具体数值只出现在场景文件里，SKILL.md 不重复
+        # 场景索引在 SKILL.md：每个场景文件都要列出，并写明读法与优先级
         for name in CASE_FILES:
             self.assertIn(f"`{name}`", skill, name)
         self.assertIn("只读要做的场景对应的文件", skill)
-        self.assertRegex(skill, r"场景规则覆盖.*通用规则覆盖 antd 基线")
+        self.assertRegex(skill, r"场景规则覆盖.*Pkuse 生成规则覆盖 antd 基线")
 
-    def test_design_spec_merges_overlay_and_baseline(self) -> None:
+    def test_skill_holds_pkuse_rules(self) -> None:
+        skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+        for heading in PKUSE_HEADINGS:
+            self.assertEqual(skill.count(f"\n{heading}\n"), 1, heading)  # 每个标题恰好一次
+        # 从 DESIGN.md 提取出来的 Pkuse 规则都留在这里（每组抽一条关键表述）
+        for phrase in (
+            "Pkuse Design 是北大软件的企业级 React UI 设计系统",
+            "品牌主色固定为 Ant Design 默认蓝 `#1677FF`",
+            "不能当品牌色、顶栏、侧栏、页面底色或主按钮",
+            "同一个决策面上只保留一个主按钮",
+            "`App.useApp()`",
+            '虚线按钮用 `variant="dashed"`',
+            "语义槽 `classNames` / `styles`",
+            "`optionFilterProp`",
+            "校验失败定位到字段，保留已输入内容",
+            "默认不做斑马纹",
+            "`references/case/app-frame.md`「应用框架」",
+            "空数据保留查询区",
+        ):
+            self.assertIn(phrase, skill)
+
+    def test_design_spec_mirrors_official_ant_design(self) -> None:
         design = (ROOT / "references/DESIGN.md").read_text(encoding="utf-8")
-        # 英文原文快照 ant-design-v6.md 已移除：来源与基线内容都只在 DESIGN.md 里，文档不得再引用该文件
-        self.assertIn("https://ant.design/design.md", design)
-        self.assertIn("Natural", design)
-        self.assertNotIn("ant-design-v6.md", design)
-        self.assertFalse((ROOT / "references/ant-design-v6.md").exists())
+        header, front_matter, body = design.split("---\n", 2)
+        self.assertIn("Source / Translation of: https://ant.design/design.md", header)
+        # 身份表述按 Pkuse Design：name / description 不写 Ant Design 或蚂蚁集团
+        self.assertIn("\nname: Pkuse Design\n", front_matter)
+        self.assertIn("北大软件的企业级", front_matter)
+        self.assertNotIn("蚂蚁集团", design)
+        self.assertNotIn("\nname: Ant Design\n", design)
         self.assertIn("#1677FF", design)
-        self.assertIn("概述", design)
-        # 组件索引的指向在 SKILL.md（见上一个测试）；DESIGN.md 不再放导航，也不得用旧的 references/components/ 路径
-        self.assertNotIn("references/components/", design)
-        # DESIGN.md 只放设计内容：Token + Pkuse 通用规则 + antd 基线。标题按整行匹配
+        # 标题恰好是官方的九个二级标题，按整行匹配：没有外层包装，也没有一级标题
         headings = [l for l in design.splitlines() if l.startswith("#")]
-        self.assertEqual(
-            headings[:6],
-            [
-                "# Pkuse Design 设计规范",
-                "## Pkuse 生成规则",
-                "### 色彩",
-                "### 必守规则",
-                "### 组件使用约定（Pkuse 叠加）",
-                "## Ant Design v6 基线规范",
-            ],
-        )
-        self.assertNotIn("页面模版与布局规范（Pkuse 叠加）", design)
-        # 场景索引、读法和参考资料的导航都只在 SKILL.md（用户 2026-12-04：DESIGN.md 可以纯粹点）
-        self.assertNotIn("### 场景（case/）", design)
-        for phrase in ("不要整份阅读", "design-preview/index.html", "读法："):
-            self.assertNotIn(phrase, design)
+        self.assertEqual(headings, BASELINE_HEADINGS)
+        for phrase in ("Natural", "概述", "层级与深度", "定制"):
+            self.assertIn(phrase, body)
+        # 正文里按 Pkuse Design 表述的只有四句：概述开头两段、色彩的无障碍说明、层级与深度的第一句；
+        # 其余正文与官方逐段对应，讲到上游库的地方仍写 Ant Design
+        identity_lines = [l for l in body.splitlines() if "Pkuse" in l]
+        for prefix in (
+            "本文描述 **Pkuse Design** 的默认浅色主题。系统基于 Ant Design v6",
+            "Pkuse Design 是北大软件基于 Ant Design 建立的企业级设计系统",
+            "无障碍说明：本文记录的是 Pkuse Design 的默认视觉 Token。",
+            "Pkuse Design 是 **flat-first（扁平优先）**。",
+        ):
+            self.assertEqual(sum(1 for l in identity_lines if l.startswith(prefix)), 1, prefix)
+        self.assertEqual(len(identity_lines), 4)
+        self.assertNotIn("北大软件", body.split("## 色彩", 1)[1])
+        # 正文里没有读法或导航——这些都在 SKILL.md
+        for phrase in ("不要整份阅读", "design-preview/index.html", "references/components/"):
+            self.assertNotIn(phrase, body)
+        self.assertNotIn("ant-design-v6.md", design)  # 英文原文快照已移除
+        self.assertFalse((ROOT / "references/ant-design-v6.md").exists())
         # 各场景文件：只有一个一级标题，没有四级以上标题
         for name in CASE_FILES:
             lines = (ROOT / "references/case" / name).read_text(encoding="utf-8").splitlines()
             hs = [l for l in lines if l.startswith("#")]
             self.assertEqual(sum(1 for l in hs if l.startswith("# ")), 1, name)
             self.assertFalse(any(l.startswith("####") for l in hs), name)
+        # 通用规则在 SKILL.md：场景文件不再把读者指向 DESIGN.md 的 Pkuse 规则
+        static_page = (ROOT / "references/case/static-page.md").read_text(encoding="utf-8")
+        self.assertNotIn("../DESIGN.md", static_page)
+        self.assertIn("../SKILL.md", static_page)
         # 用户 2026-12-04 确认：新增 / 编辑是独立页面
         self.assertIn("新增 / 编辑是独立页面", (ROOT / "references/case/list-page.md").read_text(encoding="utf-8"))
 
@@ -83,14 +125,15 @@ class SkillStructureTest(unittest.TestCase):
         for path in (ROOT / "references/antd/components").glob("*.md"):
             text = path.read_text(encoding="utf-8")
             self.assertNotIn("Abstract DOM Structure", text, path.name)
-            # 组件文件只保留 antd 官方内容：Pkuse 的用法约定统一放在 DESIGN.md 的「组件使用约定」
+            # 组件文件只保留 antd 官方内容：Pkuse 的用法约定统一放在 SKILL.md 的「组件使用约定」
             self.assertNotIn("## PKUSE", text, path.name)
             self.assertNotIn("references/case/", text, path.name)
-        # 组件索引把读者指向 Pkuse 规则的位置（DESIGN.md），而不是场景文件或已删除的 rule/global.md
+        # 组件索引把读者指向 Pkuse 规则的位置（SKILL.md），而不是场景文件、DESIGN.md 或已删除的 rule/global.md
         components_index = (ROOT / "references/antd/components/INDEX.md").read_text(encoding="utf-8")
-        self.assertIn("references/DESIGN.md", components_index)
+        self.assertIn("SKILL.md", components_index)
         self.assertIn("组件使用约定", components_index)
         self.assertNotIn("rule/global.md", components_index)
+        self.assertNotIn("references/DESIGN.md", components_index)
 
 
 if __name__ == "__main__":
