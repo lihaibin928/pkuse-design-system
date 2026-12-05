@@ -1,6 +1,5 @@
 (function () {
   var nav = document.getElementById('site-nav');
-  if (!nav) return;
   var pages = [
     ['principles', '设计原则'],
     ['design-tokens', '设计令牌', [
@@ -58,12 +57,36 @@
       ]]
     ]],
     ['scenes', '页面模版', [
+      ['scene-frame', '应用框架', 'blank'],
+      ['scene-home', '首页', 'blank'],
       ['scene-entry', '新建/编辑表单', 'blank'],
-      ['scene-display', '复杂数据展示', 'blank']
+      ['scene-display', '复杂数据展示', 'blank'],
+      ['scene-report', '报表', 'blank'],
+      ['scene-stats', '统计', 'blank']
     ]],
     ['rules', '对与错'],
     ['customize', '定制']
   ];
+  // 页面模版：一个场景对应一个模版页。模版页是整页的应用框架、没有站点导航：左侧导航里的链接在新标签页打开（blank，用户 2026-12-05 确认）；
+  // 从带站点导航的页面（如布局页的「定稿原型」）点过去时按整页跳转、不走局部刷新（data-full）
+  var TEMPLATES = pages.filter(function (p) { return p[0] === 'scenes'; })[0][2];
+
+  // ===== 模版页顶部的切换条：全部模版，模版之间彼此互通 =====
+  var tplCurrent = document.body.dataset.tpl || '';
+  if (tplCurrent) {
+    var tplBar = document.createElement('div');
+    tplBar.className = 'tpl-bar';
+    tplBar.innerHTML = '<span class="tpl-bar-title">页面模版</span>' +
+      TEMPLATES.map(function (t) {
+        var on = t[0] === tplCurrent;
+        return '<a' + (on ? ' class="active" aria-current="page"' : '') + ' href="' + t[0] + '.html">' + t[1] + '</a>';
+      }).join('') +
+      '<a class="tpl-bar-back" href="principles.html">返回设计规范</a>';
+    document.body.insertBefore(tplBar, document.body.firstChild);
+    document.body.classList.add('has-tpl-bar');
+  }
+
+  if (!nav) return;
   var current = document.body.dataset.page || '';
   var html = '<p class="brand">PKUSE 设计规范</p>';
   pages.forEach(function (p) {
@@ -79,8 +102,9 @@
           return;
         }
         var active = c[0] === current ? ' active' : '';
-        var target = c[2] === 'blank' ? ' target="_blank"' : '';
-        html += '<a class="nav-child' + active + '" href="' + c[0] + '.html"' + target + '>' + c[1] + '</a>';
+        // 'blank'：新标签页打开；'full'：整页跳转（目标页没有站点导航，不走局部刷新）
+        var extra = c[2] === 'blank' ? ' target="_blank"' : (c[2] === 'full' ? ' data-full="1"' : '');
+        html += '<a class="nav-child' + active + '" href="' + c[0] + '.html"' + extra + '>' + c[1] + '</a>';
       });
       return;
     }
@@ -166,7 +190,7 @@
 
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a[href$=".html"]');
-    if (!a || a.target === '_blank' || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (!a || a.target === '_blank' || a.hasAttribute('data-full') || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     swapPage(a.getAttribute('href'));
   });

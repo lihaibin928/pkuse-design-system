@@ -287,8 +287,9 @@
 .upload-box:hover { border-color: var(--primary); color: var(--primary); }
 /* ===== 表单页主显示区（参考「运营管理平台」手工录入表单页）：白卡片 + 卡内吸顶操作栏 + 分组两列表单 ===== */
 .form-card { padding: 16px; background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-tertiary); }
-/* 吸顶操作栏：静止时位于卡片顶部，滚动后吸附到主显示区顶缘；负外边距抵消卡片内边距使其贴齐卡片边缘 */
-.back-row { position: sticky; top: -16px; z-index: 20; display: flex; align-items: center; gap: 12px; height: 52px; margin: -16px -16px 16px; padding: 0 16px; background: var(--surface); border-bottom: 1px solid var(--outline-variant); border-radius: var(--radius-lg) var(--radius-lg) 0 0; box-shadow: var(--shadow-tertiary); }
+/* 吸顶操作栏：静止时位于卡片顶部，滚动后吸附到主显示区顶缘；负外边距抵消卡片内边距使其贴齐卡片边缘。
+   top 的负值要等于主显示区的内边距（.af-content 的 padding，现为 14px），改内边距时这里要一起改 */
+.back-row { position: sticky; top: -14px; z-index: 20; display: flex; align-items: center; gap: 12px; height: 52px; margin: -16px -16px 16px; padding: 0 16px; background: var(--surface); border-bottom: 1px solid var(--outline-variant); border-radius: var(--radius-lg) var(--radius-lg) 0 0; box-shadow: var(--shadow-tertiary); }
 .back-row a.back { display: inline-flex; align-items: center; gap: 6px; color: rgba(0, 0, 0, 0.65); font-size: 14px; line-height: 22px; }
 .back-row a.back:hover { color: var(--primary); }
 .back-row a.back svg { width: 16px; height: 16px; flex-shrink: 0; }
@@ -383,28 +384,32 @@
 .layout-mock .lm-menu > .on { position: relative; color: var(--primary); }
 .layout-mock .lm-menu > .on::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 9px; height: 2px; border-radius: 2px; background: var(--primary); }
 .lm-header .lm-tag { margin-left: auto; }
-.lm-actions { margin-left: auto; display: flex; align-items: center; gap: 14px; }
-.lm-header .lm-tag + .lm-actions, .lm-actions + .lm-tag { margin-left: 0; }
-.lm-actions + .lm-tag { margin-left: 14px; }
+.lm-actions { margin-left: auto; display: flex; align-items: center; color: rgba(0, 0, 0, 0.45); font-size: 16px; }
 /* 线框图顶栏不再有右侧操作区，标注标签靠自动外边距留在右端 */
 .layout-mock .lm-menu + .lm-tag { margin-left: auto; }
-.af-badge { font-size: 11px; line-height: 16px; padding: 1px 6px; border-radius: 4px; background: linear-gradient(135deg, #1677FF, #722ED1); color: #fff; font-weight: 600; }
-.lm-ico { width: 16px; height: 16px; display: inline-flex; color: var(--text-secondary); }
-.lm-ico svg { width: 100%; height: 100%; }
-.lm-help { width: 16px; height: 16px; border: 1.4px solid var(--text-secondary); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; line-height: 1; color: var(--text-secondary); font-weight: 600; box-sizing: border-box; }
-.lm-avatar { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #1677FF, #69B1FF); color: #fff; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #fff, var(--shadow-tertiary); flex-shrink: 0; }
+/* 顶栏右侧操作区（内容由组件包渲染）：间距与悬停取值同 Ant Design Pro 顶栏的操作区——图标 16px、colorTextTertiary，悬停时 6px 内边距 + 3% 黑的浅底；
+   头像用 antd Avatar（28px）；Ai⁺ 徽标用 antd Tag（12px/20px、左右 7px、圆角 4px），只把底色换成蓝紫渐变 */
+.lm-action { display: inline-flex; align-items: center; justify-content: center; padding: 0 2px; cursor: pointer; border-radius: var(--radius); }
+.lm-action-icon > * { padding: 6px; border-radius: var(--radius); transition: background-color 0.2s; }
+.lm-action-icon:hover > * { background: rgba(0, 0, 0, 0.03); }
+.lm-action-tag { padding: 0; }
+.lm-actions .ant-tag.af-badge { margin-inline-end: 0; background: linear-gradient(135deg, #1677FF, #722ED1); color: #fff; cursor: pointer; }
+/* Pro 的头像项左右各留 16px；顶栏自身已有 16px 右内边距，这里只留左侧 */
+.lm-action-avatar { padding: 0 0 0 16px; }
+.lm-action-avatar > div { padding: 8px; display: flex; align-items: center; border-radius: var(--radius); cursor: pointer; transition: background-color 0.2s; }
+.lm-action-avatar > div:hover { background: rgba(0, 0, 0, 0.03); }
 .lm-tag { font-size: 11px; line-height: 16px; color: var(--text-secondary); background: var(--surface-layout); border: 1px solid var(--outline-variant); border-radius: 9999px; padding: 1px 8px; white-space: nowrap; }
 .lm-header .lm-tag { margin-left: 4px; }
 .lm-body { display: grid; grid-template-columns: 235px minmax(0, 1fr); min-height: 380px; }
-/* 侧边菜单：取值同真实框架的 .af-sider / .af-menu-item（通栏、43px 高、项间距 6px、图标 20px 距左 31px、选中态通栏实色蓝条白字） */
+/* 侧边菜单：取值同真实框架的 .af-sider / .af-menu-item（通栏、43px 高、项间距 6px、圆角 5px、图标 20px 距左 31px、选中态通栏实色蓝条白字） */
 .lm-sider { position: relative; z-index: 1; padding: 13px 0; background: #F2F7FD url("layout-sider.svg") no-repeat left -12px bottom -14px; background-size: 112% 108%; box-shadow: 0 4px 7.8px rgba(0, 46, 98, 0.21); font-size: 16px; }
 .lm-sider .lm-tag { display: inline-block; margin: 0 0 8px 31px; }
-.lm-sider .item { display: flex; align-items: center; gap: 8px; height: 43px; margin-bottom: 6px; padding: 0 16px 0 31px; color: #4E5969; font-family: Inter, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 16px; font-weight: 500; }
+.lm-sider .item { display: flex; align-items: center; gap: 8px; height: 43px; margin-bottom: 6px; padding: 0 16px 0 31px; color: #4E5969; font-family: Inter, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 16px; font-weight: 500; border-radius: 5px; }
 .lm-ico-box { width: 20px; height: 20px; border-radius: 4px; background: rgba(78, 86, 105, 0.28); flex-shrink: 0; }
 .lm-sider .item.on { background: #0C76F0; color: #fff; }
 .lm-sider .item.on .lm-ico-box { background: rgba(255, 255, 255, 0.9); }
-/* 主显示区：四周 16px、仅此区滚动，页面内容是一张白卡片 */
-.lm-content { padding: 16px; background: #F7FBFF; display: flex; flex-direction: column; }
+/* 主显示区：四周 14px、仅此区滚动，页面内容是一张白卡片 */
+.lm-content { padding: 14px; background: #F7FBFF; display: flex; flex-direction: column; }
 .lm-page { flex: 1; background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-tertiary); padding: 16px; }
 .lm-page-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .lm-crumb { color: var(--text-secondary); font-size: 12px; }
@@ -423,13 +428,13 @@
 .lm-menu .nav-item .anticon { font-size: 16px; }
 .lm-menu .nav-item.on { color: var(--primary); }
 .lm-menu .nav-item.on::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 9px; height: 2px; border-radius: 2px; background: var(--primary); }
-/* 侧栏菜单项：按 Figma「产品」侧栏规格（行高 43 通栏、行距 49、图标 20 起 x31、文字 Inter 16/500 起 x59、选中通栏 #0C76F0 白字） */
+/* 侧栏菜单项：按 Figma「产品」侧栏规格（行高 43 通栏、行距 49、圆角 5px、图标 20 起 x31、文字 Inter 16/500 起 x59、选中通栏 #0C76F0 白字） */
 @font-face { font-family: Inter; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/inter-latin-400.woff2") format("woff2"); }
 @font-face { font-family: Inter; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/inter-latin-500.woff2") format("woff2"); }
-.af-menu-item { display: flex; align-items: center; gap: 8px; height: 43px; padding: 0 16px 0 31px; color: #4E5969; font-family: Inter, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 16px; font-weight: 500; margin: 0 0 6px; }
+.af-menu-item { display: flex; align-items: center; gap: 8px; height: 43px; padding: 0 16px 0 31px; color: #4E5969; font-family: Inter, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 16px; font-weight: 500; margin: 0 0 6px; border-radius: 5px; }
 .af-menu-item .anticon { font-size: 20px; }
 .af-menu-item .af-caret { margin-left: auto; color: var(--text-disabled); font-size: 10px; }
-.af-submenu-item { padding: 0 16px 0 59px; height: 43px; display: flex; align-items: center; color: #4E5969; font-family: Inter, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 16px; font-weight: 400; margin: 0 0 5px; }
+.af-submenu-item { padding: 0 16px 0 59px; height: 43px; display: flex; align-items: center; color: #4E5969; font-family: Inter, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 16px; font-weight: 400; margin: 0 0 5px; border-radius: 5px; }
 .af-submenu-item.on { background: #0C76F0; color: #fff; }
 .lm-search { width: 180px; height: 32px; border-radius: 16px; background: #F2F3F5; display: flex; align-items: center; gap: 6px; padding: 0 12px; color: #86909C; font-size: 13px; }
 .lm-search .anticon { color: #4E5969; }
@@ -440,6 +445,99 @@
 .af-sider a.af-menu-item:hover { background: rgba(12, 118, 240, 0.08); }
 .af-sider a.af-menu-item.on { background: #0C76F0; color: #fff; }
 .af-sider a.af-menu-item.on .anticon { color: #fff; }
-.af-content { max-width: none; padding: 16px; background: #F7FBFF; overflow-y: auto; }
+.af-content { max-width: none; padding: 14px; background: #F7FBFF; overflow-y: auto; }
 .af-content main { width: 100%; max-width: none; margin: 0; padding: 0; }
 .af-inner { width: 100%; max-width: none; margin: 0 auto; }
+
+/* 应用框架模版（页面模版 › 应用框架，新窗口打开）：在真实框架上演示三个区域与「首页」状态 */
+.scene-frame.is-home .af-body { grid-template-columns: minmax(0, 1fr); }
+.scene-frame.is-home .af-sider { display: none; }
+/* 尺寸标注：顶栏、侧边菜单各一枚 */
+.frame-tag { display: inline-block; }
+.af-sider .frame-tag { margin: 0 0 8px 31px; }
+/* 主显示区只有一张空白卡片（页面内容的位置），撑满主显示区；卡片规格同表单页的白卡片 */
+.scene-frame .af-inner { display: flex; flex-direction: column; min-height: 100%; }
+.frame-card { flex: 1; background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-tertiary); padding: 16px; }
+
+/* 首页模版（页面模版 › 首页）：不渲染侧边菜单、主显示区通栏；内容是网格排布的白卡片（规格同表单页的白卡片） */
+.scene-home .af-body { grid-template-columns: minmax(0, 1fr); }
+.home-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+.home-stats { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.home-card { background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-tertiary); padding: 16px; }
+.home-card-title { margin: 0 0 12px; font-size: 16px; line-height: 24px; font-weight: 600; }
+.home-card .ant-list { margin: -4px 0 0; }
+.home-card .ant-list-item { padding-block: 9px; }
+.home-todo-item { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.home-todo-name { font-weight: 600; }
+.home-todo-item .home-item-time { margin-left: auto; }
+.home-item-time { color: var(--text-secondary); font-size: 12px; }
+.home-quick { display: grid; gap: 8px; }
+.home-quick-item { display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 16px; border-radius: var(--radius); background: var(--primary-bg); color: var(--text); }
+.home-quick-item .anticon { font-size: 20px; color: var(--primary); }
+.home-quick-item:hover { color: var(--primary); }
+.home-card .ant-timeline { margin-top: 4px; }
+.home-notice-item { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--outline-variant); }
+.home-notice-item:last-child { border-bottom: 0; padding-bottom: 0; }
+.home-notice-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 1100px) { .home-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .home-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* ===== 报表模版（页面模版 › 报表）/ 统计模版（页面模版 › 统计）：主显示区里纵向排列的白卡片，卡片规格同表单页 ===== */
+.page-cards { display: flex; flex-direction: column; gap: 16px; }
+.page-card { min-width: 0; background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-tertiary); padding: 16px; }
+.page-card-title { font-size: 16px; line-height: 24px; font-weight: 600; }
+
+/* 报表：查询卡片的写法同列表页（4 列网格，标签右对齐、宽 70，按钮在最右一格靠右） */
+.report-query { padding: 24px; }
+.query-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 24px; row-gap: 16px; }
+.query-grid .ant-form-item { min-width: 0; margin: 0; }
+.query-grid .ant-picker, .query-grid .ant-select { width: 100%; }
+.query-actions { display: flex; justify-content: flex-end; gap: 8px; }
+/* 报表卡片：报表名与数据说明在左，打印 / 导出在右；表格数字等宽，合计行加粗、数值右对齐 */
+.report-card { padding: 16px 24px 24px; }
+.report-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.report-sub { margin-top: 4px; color: rgba(0, 0, 0, 0.45); font-size: 12px; line-height: 20px; }
+.report-table { font-variant-numeric: tabular-nums; }
+.report-table .ant-table-summary { font-weight: 600; }
+.report-table .ant-table-summary > tr > td:not(:first-child) { text-align: right; }
+
+/* 统计：筛选行 + 指标卡一行 4 个 + 图表区（5 列网格，左宽右窄：.span-3 / .span-2 占 3 / 2 列）；图表是内联 SVG 示意，坐标轴 12px、网格线 #F0F0F0 */
+.stats-filter { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 24px; }
+.stats-filter-left { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; min-width: 0; }
+.stats-updated { flex-shrink: 0; color: rgba(0, 0, 0, 0.45); font-size: 12px; line-height: 20px; }
+.stats-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.stats-kpi-delta { display: flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 14px; line-height: 22px; }
+.stats-kpi-delta-label { color: rgba(0, 0, 0, 0.45); }
+.stats-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.stats-chart.span-3 { grid-column: span 3; }
+.stats-chart.span-2 { grid-column: span 2; }
+.stats-chart-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.stats-chart-body { min-width: 0; }
+.stats-legend { display: flex; gap: 16px; color: rgba(0, 0, 0, 0.65); font-size: 12px; line-height: 20px; }
+.stats-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.stats-legend-item i { width: 8px; height: 8px; border-radius: 50%; }
+.stats-svg { display: block; }
+.stats-svg text { fill: rgba(0, 0, 0, 0.45); font-size: 12px; }
+.stats-svg text.stats-label { fill: rgba(0, 0, 0, 0.65); }
+/* 占比环形图：环在左、图例在右，上内边距让环在 260px 的图表高度里垂直居中；宽度不够时图例折到环下方 */
+.stats-donut { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 24px; padding: 58px 8px 8px; }
+.stats-donut-ring { position: relative; flex-shrink: 0; margin: 0 auto; }
+.stats-donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.stats-donut-center strong { font-size: 20px; line-height: 28px; font-weight: 600; }
+.stats-donut-center span { color: rgba(0, 0, 0, 0.45); font-size: 12px; line-height: 20px; }
+.stats-donut-legend { flex: 1 1 132px; min-width: 132px; margin: 0; padding: 0; list-style: none; color: rgba(0, 0, 0, 0.65); font-size: 12px; font-variant-numeric: tabular-nums; }
+.stats-donut-legend li { display: flex; align-items: center; gap: 6px; height: 28px; white-space: nowrap; }
+.stats-donut-legend i { flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; }
+.stats-donut-legend .val { flex: 1; text-align: right; color: rgba(0, 0, 0, 0.88); }
+.stats-donut-legend .pct { width: 40px; text-align: right; color: rgba(0, 0, 0, 0.45); }
+@media (max-width: 1100px) { .query-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stats-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stats-chart.span-3, .stats-chart.span-2 { grid-column: auto; } }
+@media (max-width: 860px) { .stats-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* ===== 页面模版：模版页顶部的切换条 ===== */
+/* 切换条不属于模版本身：固定在视口顶部；模版页（body.app-frame）用 padding-top 让出 40px，框架本身的高度规则不变 */
+.tpl-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; gap: 4px; height: 40px; padding: 0 16px; background: var(--surface-container); border-bottom: 1px solid var(--outline-variant); font-size: 14px; line-height: 22px; }
+.app-frame.has-tpl-bar { padding-top: 40px; }
+.tpl-bar-title { margin-right: 8px; color: var(--text); font-weight: 600; }
+.tpl-bar a { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: var(--radius); color: rgba(0, 0, 0, 0.65); white-space: nowrap; transition: background-color 0.2s, color 0.2s; }
+.tpl-bar a:hover { background: rgba(0, 0, 0, 0.04); color: var(--text); }
+.tpl-bar a.active { background: var(--primary-bg); color: var(--primary); font-weight: 500; }
+.tpl-bar-back { margin-left: auto; }

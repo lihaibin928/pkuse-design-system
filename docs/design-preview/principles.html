@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>设计原则 · Pkuse Design 设计规范</title>
-  <link rel="stylesheet" href="assets/theme.css?v=130" />
+  <link rel="stylesheet" href="assets/theme.css?v=145" />
 </head>
 <body data-page="principles">
   <div class="shell">
@@ -14,23 +14,24 @@
 
       <div class="card">
         <h3 style="margin-top:0">概述</h3>
-        <p><strong>Pkuse Design</strong> 是北大软件产品研发部的产品设计系统，基于 <strong>Ant Design v6</strong> 构建。系统面向中后台管理系统、数据看板与运营工具，为部门各产品提供统一的视觉与交互基线。</p>
-        <p>系统以 <strong>Design Token</strong> 驱动，色彩、字体、间距、形状与层级深度均对齐 Ant Design v6 默认浅色主题；第一版沿用默认主色 <span class="hex"><code>#1677FF</code><span class="dot" style="background:#1677FF"></span></span>，不自建品牌色。部门内所有产品的界面实现均以 Pkuse Design 为准。</p>
-        <p style="margin-bottom:0">设计规则出现冲突时，以<strong>四条价值观</strong>——自然、确定性、意义感、生长性——作为最终裁决依据。</p>
+        <p><strong>Pkuse Design</strong> 是北大软件基于 <strong>Ant Design</strong> 建立的企业级设计系统，主要面向中后台控制台、看板和运营工具。它沿用 Ant Design 的 Design Token、组件范式和四条价值观，目的是给产品团队一套有主张的共同基础，使密集、数据丰富的界面不必在每个屏幕上重新决定基础规则。</p>
+        <p>本规范描述 Pkuse Design 的默认浅色主题。系统基于 Ant Design v6，遵循语义化版本：大版本（v5 → v6）表示设计语言重构，小版本与补丁版本保持本规范稳定。主版本内每次发布的 Token 漂移见 <a href="https://github.com/ant-design/ant-design/blob/master/CHANGELOG.en-US.md" target="_blank" rel="noopener">CHANGELOG.en-US.md</a>。</p>
+        <p>色彩、字体、间距、形状与层级深度均以 <strong>Design Token</strong> 驱动；第一版沿用 Ant Design 默认主色 <span class="hex"><code>#1677FF</code><span class="dot" style="background:#1677FF"></span></span>，不自建品牌色。部门内所有产品的界面实现均以 Pkuse Design 为准。</p>
+        <p style="margin-bottom:0">设计规则出现冲突时，以<strong>四条价值观</strong>——自然、确定、有意义、生长——作为最终裁决依据。</p>
       </div>
 
       <div class="card">
         <h3 style="margin-top:0">价值观</h3>
         <p class="note" style="margin:0 0 16px">四个价值观指导系统中的每一个决策。</p>
         <div class="values">
-          <div class="value-card"><strong>自然</strong><p>界面遵循既有惯例，不让回头用户感到意外。优先采用操作系统和前代企业软件中已存在的模式，而不是发明新交互。</p></div>
-          <div class="value-card"><strong>确定性</strong><p>用户始终知道自己处于什么状态、输入产生了什么结果、下一步是什么。悬停、焦点、加载和错误状态明确且一致。</p></div>
-          <div class="value-card"><strong>意义感</strong><p>视觉强调只留给行动。不传达信息的装饰一律去掉。</p></div>
-          <div class="value-card"><strong>生长性</strong><p>系统可以从小表单扩到密表格、再扩到多租户管理控制台，而不失去一致性。</p></div>
+          <div class="value-card"><strong>Natural（自然）</strong><p>界面遵循既有惯例，不让回头用户感到意外。优先采用操作系统和前代企业软件中已存在的模式，而不是发明新交互。</p></div>
+          <div class="value-card"><strong>Certain（确定）</strong><p>用户始终知道自己处于什么状态、输入产生了什么结果、下一步是什么。悬停、焦点、加载和错误状态明确且一致。</p></div>
+          <div class="value-card"><strong>Meaningful（有意义）</strong><p>视觉强调只留给行动。不传达信息的装饰一律去掉。</p></div>
+          <div class="value-card"><strong>Growing（生长）</strong><p>系统可以从小表单扩到密表格、再扩到多租户管理控制台，而不失去一致性。</p></div>
         </div>
       </div>
     </main>
   </div>
-  <script src="assets/layout.js?v=130"></script>
+  <script src="assets/layout.js?v=145"></script>
 </body>
 </html>

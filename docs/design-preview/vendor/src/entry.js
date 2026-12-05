@@ -5,8 +5,8 @@ const { createRoot } = require('react-dom/client');
 const { ConfigProvider, Tag, Button, Popconfirm, Input, Breadcrumb, Cascader,
   DatePicker, Form, InputNumber, Radio, Select, Slider, Switch, TimePicker,
   Transfer, TreeSelect, Upload, Avatar, Badge, Card, Descriptions, Tabs, Dropdown, Alert,
-  Empty, Popover, Segmented, Statistic, Timeline, Tooltip, Tour, Tree,
-  Drawer, App, Progress, Result, Spin, Watermark, Affix, BorderBeam } = require('antd');
+  Empty, List, Popover, Segmented, Statistic, Timeline, Tooltip, Tour, Tree,
+  Drawer, App, Progress, Result, Spin, Watermark, Affix, BorderBeam, Table, Space } = require('antd');
 const AntIcons = require('@ant-design/icons');
 const { PlusOutlined, ImportOutlined, DeleteOutlined } = AntIcons;
 const zhCN = require('antd/locale/zh_CN');
@@ -76,6 +76,39 @@ function batchDelete() {
   if (actionRef.current && actionRef.current.clearSelected) actionRef.current.clearSelected();
   if (actionRef.current && actionRef.current.reload) actionRef.current.reload();
 }
+
+// ===== 应用框架模版的数据：一级导航下的业务模块及其菜单（对应 skill 的 references/case/app-frame.md）=====
+// 「首页」直达首页内容、不渲染侧边菜单，所以不在模块列表里
+const FRAME_HOME = '首页';
+const FRAME_MODULES = [
+  { label: '执法线索管理', items: [
+    { label: '线索登记', icon: 'FormOutlined' }, { label: '线索列表', icon: 'TableOutlined' },
+    { label: '线索核查', icon: 'AuditOutlined' }, { label: '线索统计', icon: 'BarChartOutlined' }
+  ] },
+  { label: '执法行为管理', items: [
+    { label: '行为记录', icon: 'ProfileOutlined' }, { label: '行为审核', icon: 'AuditOutlined' },
+    { label: '行为统计', icon: 'BarChartOutlined' }
+  ] },
+  { label: '执法结果管理', items: [
+    { label: '结果查询', icon: 'TableOutlined' }, { label: '结果归档', icon: 'FolderOutlined' }
+  ] },
+  { label: '执法协作管理', items: [
+    { label: '协作任务', icon: 'CarryOutOutlined' }, { label: '协作单位', icon: 'TeamOutlined' }
+  ] },
+  { label: '执法辅助支撑', items: [
+    { label: '知识库', icon: 'ReadOutlined' }, { label: '工具箱', icon: 'ToolOutlined' }
+  ] },
+  { label: '执法行为预警监督', items: [
+    { label: '预警规则', icon: 'AlertOutlined' }, { label: '监督看板', icon: 'DashboardOutlined' }
+  ] },
+  { label: '低代码配置引擎', items: [
+    { label: '表单设计', icon: 'AppstoreAddOutlined' }, { label: '流程配置', icon: 'NodeIndexOutlined' },
+    { label: '数据源', icon: 'DatabaseOutlined' }
+  ] },
+  { label: '执法评价反馈', items: [
+    { label: '评价问卷', icon: 'FileTextOutlined' }, { label: '反馈处理', icon: 'CommentOutlined' }
+  ] }
+];
 
 // ===== 渲染入口：所有挂载点按 pkInit 防重入 =====
 function mountDemo(id, renderFn) {
@@ -598,6 +631,444 @@ function renderAll() {
         })));
   }
 
+  // ===== 首页模版（页面模版 › 首页，对应 skill 的 references/case/home-page.md）=====
+  // 首页不渲染侧边菜单、主显示区通栏；内容自上而下：数据概览 → 待办事项 + 快捷入口 → 近期动态 + 通知公告
+  if (document.body.classList.contains('scene-home')) {
+    const mountHome = (id, node) => {
+      const el = document.getElementById(id);
+      if (!el || el.dataset.pkInit) return;
+      el.dataset.pkInit = '1';
+      createRoot(el).render(h(ConfigProvider, { locale: zhCN }, node));
+    };
+    const stats = [
+      { key: 'today', title: '今日登记', value: 128 },
+      { key: 'pending', title: '待处理', value: 36, color: '#FAAD14' },
+      { key: 'done', title: '已完成', value: 1024, color: '#52C41A' },
+      { key: 'error', title: '异常', value: 3, color: '#FF4D4F' }
+    ];
+    mountHome('home-stats-mount', stats.map((s) =>
+      h('section', { className: 'home-card', key: s.key },
+        h(Statistic, { title: s.title, value: s.value, valueStyle: s.color ? { color: s.color } : undefined }))));
+
+    // 待办取列表页演示数据里未完结的登记，按时间倒序；「处理」进入表单页模版
+    const STATUS_COLOR = { 待处理: 'warning', 异常: 'error', 正常: 'success' };
+    const todos = data.filter((r) => r.status !== '正常').sort((a, b) => b.time.localeCompare(a.time));
+    mountHome('home-todo-mount', h(List, { dataSource: todos, rowKey: 'no',
+      renderItem: (r) => h(List.Item, { key: r.no,
+        actions: [h('a', { href: 'scene-entry.html', key: 'handle' }, '处理')] },
+        h('div', { className: 'home-todo-item' }, [
+          h('span', { className: 'home-todo-name', key: 'name' }, r.name),
+          h(Tag, { key: 'type', color: r.type === '团体登记' ? 'blue' : 'default' }, r.type),
+          h(Tag, { key: 'status', color: STATUS_COLOR[r.status] }, r.status),
+          h('span', { className: 'home-item-time', key: 'time' }, r.time)
+        ])) }));
+
+    // 快捷入口只放真实可达的页面：表单页模版、列表页模版
+    const quickLinks = [
+      { label: '新建登记', href: 'scene-entry.html', icon: 'FormOutlined' },
+      { label: '登记列表', href: 'scene-display.html', icon: 'TableOutlined' }
+    ];
+    mountHome('home-quick-mount', h('div', { className: 'home-quick' }, quickLinks.map((q) =>
+      h('a', { className: 'home-quick-item', href: q.href, key: q.href }, [h(AntIcons[q.icon], { key: 'icon' }), h('span', { key: 'text' }, q.label)]))));
+
+    const activities = [
+      { time: '2026-09-12 11:18', text: '张伟 提交了「个人登记」REG-2026091201' },
+      { time: '2026-09-12 09:40', text: '李娜 提交了「团体登记」REG-2026091202，等待处理' },
+      { time: '2026-09-11 16:22', text: '王强 的登记审核通过' },
+      { time: '2026-09-11 15:05', text: '赵敏 的登记被标记为异常' },
+      { time: '2026-09-10 17:48', text: '陈静 导出了 9 月登记数据' }
+    ];
+    mountHome('home-activity-mount', h(Timeline, { items: activities.map((a) => ({ key: a.time, children: h('div', null, [
+      h('div', { key: 'text' }, a.text), h('div', { className: 'home-item-time', key: 'time' }, a.time)
+    ]) })) }));
+
+    const notices = [
+      { title: '关于开展 2026 年度登记数据质量核查的通知', date: '2026-09-10' },
+      { title: '系统维护公告：9 月 14 日 22:00–23:00 暂停服务', date: '2026-09-08' },
+      { title: '登记表单新增「联系方式」字段的填写说明', date: '2026-09-01' }
+    ];
+    mountHome('home-notices-mount', notices.map((n) =>
+      h('div', { className: 'home-notice-item', key: n.title }, [
+        h('span', { className: 'home-notice-title' }, n.title),
+        h('span', { className: 'home-item-time' }, n.date)
+      ])));
+  }
+
+  // ===== 应用框架模版（页面模版 › 应用框架）：顶栏可切换，侧边菜单随当前模块变化 =====
+  // 选中业务模块：侧边菜单显示该模块的菜单；选中「首页」：不渲染侧边菜单，主显示区通栏（body.is-home）
+  if (document.body.classList.contains('scene-frame')) {
+    const frame = { nav: FRAME_MODULES[0].label, menu: {} };
+    const emitFrame = () => document.dispatchEvent(new CustomEvent('pkframechange'));
+    function useFrame() {
+      const [, force] = React.useState(0);
+      React.useEffect(() => {
+        const onChange = () => force((n) => n + 1);
+        document.addEventListener('pkframechange', onChange);
+        return () => document.removeEventListener('pkframechange', onChange);
+      }, []);
+      return frame;
+    }
+    const currentMenu = (f) => f.menu[f.nav] || FRAME_MODULES.find((m) => m.label === f.nav).items[0].label;
+    function FrameNav() {
+      const f = useFrame();
+      React.useEffect(() => {
+        document.body.classList.toggle('is-home', f.nav === FRAME_HOME);
+      }, [f.nav]);
+      return h('nav', null, [FRAME_HOME].concat(FRAME_MODULES.map((m) => m.label)).map((label) =>
+        h('span', { className: 'nav-item' + (f.nav === label ? ' on' : ''), key: label,
+          onClick: () => { f.nav = label; emitFrame(); } }, label)));
+    }
+    function FrameSider() {
+      const f = useFrame();
+      const mod = FRAME_MODULES.find((m) => m.label === f.nav);
+      if (!mod) return null;
+      const cur = currentMenu(f);
+      return h('nav', null, mod.items.map((it) =>
+        h('a', { className: 'af-menu-item' + (cur === it.label ? ' on' : ''), key: it.label, title: it.label,
+          href: 'javascript:void(0)', onClick: (e) => { e.preventDefault(); f.menu[mod.label] = it.label; emitFrame(); } },
+          [h(AntIcons[it.icon], { key: 'icon' }), h('span', { key: 'text' }, it.label)])));
+    }
+    const mountFrame = (id, node) => {
+      const el = document.getElementById(id);
+      if (!el || el.dataset.pkInit) return;
+      el.dataset.pkInit = '1';
+      createRoot(el).render(h(ConfigProvider, { locale: zhCN }, node));
+    };
+    mountFrame('app-nav-mount', h(FrameNav));
+    mountFrame('af-sider-menu-mount', h(FrameSider));
+  }
+
+  // ===== 应用框架：顶栏右侧操作区，图标与样式取 Ant Design（帮助 QuestionCircleOutlined、通知 BellOutlined、头像 Avatar） =====
+  // 间距与悬停取值同 Ant Design Pro 顶栏的操作区，样式在 theme.css 的 .lm-actions 一组
+  const appActionsMount = document.getElementById('app-actions-mount');
+  if (appActionsMount && !appActionsMount.dataset.pkInit) {
+    appActionsMount.dataset.pkInit = '1';
+    createRoot(appActionsMount).render(h(ConfigProvider, { locale: zhCN }, h(React.Fragment, null,
+      h('span', { className: 'lm-action lm-action-tag', key: 'ai' }, h(Tag, { variant: 'filled', className: 'af-badge' }, 'Ai⁺')),
+      h('span', { className: 'lm-action lm-action-icon', key: 'help' }, h(AntIcons.QuestionCircleOutlined)),
+      h('span', { className: 'lm-action lm-action-icon', key: 'notice' }, h(AntIcons.BellOutlined)),
+      h('span', { className: 'lm-action lm-action-avatar', key: 'avatar' },
+        h('div', null, h(Avatar, { size: 28 }, '管'))))));
+  }
+
+  // ===== 报表模版（页面模版 › 报表）：查询卡片 + 报表卡片（分组表头、合计行、导出 / 打印） =====
+  // 演示数据按查询条件确定地生成：同一个条件结果不变，条件变化时数字跟着变
+  const UNITS = ['东城区执法支队', '西城区执法支队', '朝阳区执法支队', '海淀区执法支队', '丰台区执法支队', '石景山区执法支队', '通州区执法支队', '市局直属支队'];
+  const CATEGORIES = ['举报线索', '巡查发现', '上级交办', '部门移送', '媒体曝光'];
+  const CATEGORY_SHARE = [0.36, 0.28, 0.18, 0.12, 0.06];
+  const REPORT_BASE = [186, 204, 232, 198, 146, 118, 174, 95];
+  const hash = (s) => { let n = 5381; for (let i = 0; i < s.length; i += 1) n = ((n * 33) ^ s.charCodeAt(i)) >>> 0; return n; };
+  const pct = (a, b) => (b ? ((a / b) * 100).toFixed(1) : '0.0') + '%';
+  const filterOptions = (all, list) => [all].concat(list).map((v) => ({ value: v, label: v }));
+  const REPORT_FIELDS = [['total', '线索总数'], ['accepted', '已受理'], ['pending', '待受理'], ['done', '已办结'], ['inProgress', '办理中'], ['overdue', '超期未办']];
+  const withRates = (r) => Object.assign({}, r, { doneRate: pct(r.done, r.total), onTimeRate: pct(r.onTime, r.done) });
+  const sumRows = (rows) => rows.reduce((s, r) => ({
+    total: s.total + r.total, accepted: s.accepted + r.accepted, pending: s.pending + r.pending, done: s.done + r.done,
+    inProgress: s.inProgress + r.inProgress, overdue: s.overdue + r.overdue, onTime: s.onTime + r.onTime
+  }), { total: 0, accepted: 0, pending: 0, done: 0, inProgress: 0, overdue: 0, onTime: 0 });
+  const reportCells = (r) => REPORT_FIELDS.map(([k]) => r[k]).concat([r.doneRate, r.onTimeRate]);
+  const reportRows = (q) => {
+    const share = q.category === '全部类别' ? 1 : CATEGORY_SHARE[CATEGORIES.indexOf(q.category)];
+    return UNITS.map((unit, i) => ({ unit, i }))
+      .filter(({ unit }) => q.unit === '全部单位' || unit === q.unit)
+      .map(({ unit, i }) => {
+        const rnd = (k) => (hash(q.period + q.category + ':' + i + ':' + k) % 1000) / 1000 - 0.5;
+        const total = Math.max(1, Math.round(REPORT_BASE[i] * share * (1 + rnd(0) * 0.2)));
+        const pending = Math.round(total * (0.04 + Math.abs(rnd(1)) * 0.04));
+        const inProgress = Math.round(total * (0.12 + rnd(2) * 0.06));
+        const overdue = Math.round(total * (0.02 + Math.abs(rnd(3)) * 0.02));
+        const done = total - pending - inProgress - overdue;
+        const onTime = Math.round(done * (0.905 + rnd(4) * 0.04));
+        return { unit, total, accepted: total - pending, pending, done, inProgress, overdue, onTime };
+      });
+  };
+  const reportMount = document.getElementById('report-mount');
+  if (reportMount && !reportMount.dataset.pkInit) {
+    reportMount.dataset.pkInit = '1';
+    const DEFAULT_QUERY = { period: '2026-11', unit: '全部单位', category: '全部类别' };
+    const numCol = (title, dataIndex, width) => ({ title, dataIndex, width, align: 'right' });
+    const columns = [
+      { title: '办理单位', dataIndex: 'unit', width: 160, fixed: 'left' },
+      numCol('线索总数', 'total', 96),
+      { title: '受理情况', children: [numCol('已受理', 'accepted', 96), numCol('待受理', 'pending', 96)] },
+      { title: '办理情况', children: [numCol('已办结', 'done', 96), numCol('办理中', 'inProgress', 96), numCol('超期未办', 'overdue', 96)] },
+      numCol('办结率', 'doneRate', 96), numCol('按期办结率', 'onTimeRate', 112)
+    ];
+    function ReportPage() {
+      const [form] = Form.useForm();
+      const [query, setQuery] = React.useState(DEFAULT_QUERY);
+      const rows = reportRows(query).map(withRates);
+      const total = withRates(sumRows(rows));
+      // 导出当前查询条件下的全部行列（含合计）为 CSV
+      const exportCsv = () => {
+        const head = ['办理单位'].concat(REPORT_FIELDS.map(([, title]) => title), ['办结率', '按期办结率']);
+        const csv = '\ufeff' + [head.join(',')].concat(rows.map((r) => [r.unit].concat(reportCells(r)).join(',')), [['合计'].concat(reportCells(total)).join(',')]).join('\n');
+        const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = '线索办理情况统计表_' + query.period + '.csv';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      };
+      return h('div', { className: 'page-cards' }, [
+        // 查询卡片：写法同列表页（标签 + 控件，4 列网格，按钮在最右一格）
+        h('section', { className: 'page-card report-query', key: 'query' },
+          h(Form, { form, className: 'query-grid', labelAlign: 'right', labelCol: { flex: '78px' }, wrapperCol: { flex: 'auto' },
+            initialValues: { period: dayjs(DEFAULT_QUERY.period + '-01'), unit: DEFAULT_QUERY.unit, category: DEFAULT_QUERY.category },
+            onFinish: (v) => setQuery({ period: dayjs(v.period).format('YYYY-MM'), unit: v.unit, category: v.category }) }, [
+            h(Form.Item, { name: 'period', label: '统计周期', key: 'period' }, h(DatePicker, { picker: 'month', allowClear: false })),
+            h(Form.Item, { name: 'unit', label: '办理单位', key: 'unit' }, h(Select, { options: filterOptions('全部单位', UNITS) })),
+            h(Form.Item, { name: 'category', label: '线索类别', key: 'category' }, h(Select, { options: filterOptions('全部类别', CATEGORIES) })),
+            h('div', { className: 'query-actions', key: 'actions' }, [
+              h(Button, { key: 'reset', onClick: () => { form.resetFields(); setQuery(DEFAULT_QUERY); } }, '重置'),
+              h(Button, { key: 'submit', type: 'primary', htmlType: 'submit' }, '查询')
+            ])
+          ])),
+        // 报表卡片：报表名 + 数据说明在左，打印 / 导出在右；表格分组表头、底部合计
+        h('section', { className: 'page-card report-card', key: 'report' }, [
+          h('div', { className: 'report-head', key: 'head' }, [
+            h('div', { key: 'title' }, [
+              h('div', { className: 'page-card-title', key: 'name' }, '线索办理情况统计表'),
+              h('div', { className: 'report-sub', key: 'sub' }, '数据截至 ' + query.period.replace('-', ' 年 ') + ' 月末 · 单位：件')
+            ]),
+            h(Space, { key: 'actions' }, [
+              h(Button, { icon: h(AntIcons.PrinterOutlined), onClick: () => window.print() }, '打印'),
+              h(Button, { icon: h(AntIcons.DownloadOutlined), onClick: exportCsv }, '导出')
+            ])
+          ]),
+          h(Table, { key: 'table', className: 'report-table', rowKey: 'unit', columns, dataSource: rows,
+            size: 'middle', bordered: true, pagination: false, scroll: { x: 944 },
+            // 合计行是表尾的普通一行：页面滚动时不需要固定（antd 的 fixed 合计只在表头固定时生效）
+            summary: () => h(Table.Summary, null,
+              h(Table.Summary.Row, null, [h(Table.Summary.Cell, { key: 'unit', index: 0 }, '合计')]
+                .concat(reportCells(total).map((v, i) => h(Table.Summary.Cell, { key: 'c' + i, index: i + 1 }, v))))) })
+        ])
+      ]);
+    }
+    createRoot(reportMount).render(h(ConfigProvider, { locale: zhCN }, h(ReportPage)));
+  }
+
+  // ===== 统计模版（页面模版 › 统计）：筛选行 + 指标卡 + 图表区 =====
+  // 图表是按 antd 风格手画的示意（内联 SVG），不是真实图表库；图表库定下来后替换，布局与样式规则不变
+  const statsMount = document.getElementById('stats-mount');
+  if (statsMount && !statsMount.dataset.pkInit) {
+    statsMount.dataset.pkInit = '1';
+    const PALETTE = ['#1677FF', '#13C2C2', '#52C41A', '#FA8C16', '#722ED1'];
+    const GRID_COLOR = '#F0F0F0';
+    const TODAY = dayjs('2026-12-04');
+    const SOURCES = ['12345 热线', '来信来访', '网络平台', '上级交办', '现场巡查'];
+    const SOURCE_BASE = [520, 268, 301, 176, 88];
+    const CATEGORY_BASE = [486, 378, 244, 164, 81];
+    const DURATION_LABELS = ['≤3 天', '3–7 天', '7–15 天', '15–30 天', '>30 天'];
+    const RANGES = {
+      '近7日': { n: 7, base: 44, total: 321, label: (i) => TODAY.subtract(6 - i, 'day').format('MM-DD') },
+      '近30日': { n: 30, base: 44, total: 1353, label: (i) => TODAY.subtract(29 - i, 'day').format('MM-DD') },
+      '本季度': { n: 9, base: 305, total: 3864, label: (i) => '第 ' + (i + 1) + ' 周' },
+      '本年度': { n: 12, base: 1300, total: 15642, label: (i) => (i + 1) + ' 月' }
+    };
+    // 演示数据按筛选条件确定地生成：同一个条件结果不变，条件变化时指标卡与图表一起变
+    const statsData = (range, unit, category) => {
+      const cfg = RANGES[range];
+      const rnd = (s) => (hash(range + unit + category + s) % 1000) / 1000 - 0.5;
+      const byCategory = category === '全部类别';
+      const growth = 0.85 + (hash(range + unit + category) % 1000) / 1000 * 0.3;
+      const scale = growth * (byCategory ? 1 : CATEGORY_SHARE[CATEGORIES.indexOf(category)]);
+      const total = Math.round(cfg.total * scale);
+      const done = Math.round(total * (0.81 + rnd('done') * 0.04));
+      const labels = Array.from({ length: cfg.n }, (_, i) => cfg.label(i));
+      const series = (s, ratio) => labels.map((_, i) => {
+        const base = cfg.base * ratio * scale;
+        return Math.max(0, Math.round(base + Math.sin((i / Math.max(cfg.n - 1, 1)) * Math.PI * 2) * base * 0.22 + rnd(s + i) * base * 0.36));
+      });
+      const durations = [0.38, 0.31, 0.19, 0.09].map((share, i) => Math.round(total * share * (1 + rnd('d' + i) * 0.15)));
+      durations.push(Math.max(0, total - durations.reduce((a, b) => a + b, 0)));
+      const onTime = Math.round(done * (0.909 + rnd('ontime') * 0.03));
+      return {
+        kpis: {
+          total, done, onTime, doneRate: done / total, onTimeRate: onTime / done,
+          overdue: Math.round(total * (0.027 + Math.abs(rnd('overdue')) * 0.01)),
+          deltas: [12.4, 3.2, -1.1, -6.1].map((v, i) => v * (1 + rnd('g' + i) * 0.4))
+        },
+        labels,
+        trend: [{ label: '受理量', color: PALETTE[0], data: series('a', 1) }, { label: '办结量', color: PALETTE[2], data: series('b', 0.8) }],
+        // 选了具体类别时，「类别占比」只剩一项没有意义，换成来源占比
+        composition: {
+          title: byCategory ? '线索类别占比' : '线索来源占比',
+          items: (byCategory ? CATEGORIES : SOURCES).map((label, i) => ({
+            label, color: PALETTE[i],
+            value: Math.round((byCategory ? CATEGORY_BASE : SOURCE_BASE)[i] * growth * (cfg.total / 1353) * (1 + rnd('c' + i) * 0.1))
+          }))
+        },
+        units: UNITS.map((label, i) => ({
+          label, on: unit === '全部单位' || label === unit,
+          value: Math.round(REPORT_BASE[i] * scale * (cfg.total / 1353) * (1 + rnd('u' + i) * 0.15))
+        })).sort((a, b) => b.value - a.value),
+        duration: DURATION_LABELS.map((label, i) => ({ label, value: durations[i] }))
+      };
+    };
+    // 坐标轴取 4 等分的整齐刻度
+    const niceTicks = (maxValue) => {
+      const step = [1, 2, 2.5, 5, 10, 20, 25, 50, 100, 125, 200, 250, 500, 1000, 1250, 2000, 2500, 5000].find((s) => s * 4 >= maxValue) || 10000;
+      return [0, 1, 2, 3, 4].map((k) => k * step);
+    };
+    const axisText = (props, text) => h('text', Object.assign({ className: 'stats-axis' }, props), text);
+    const gridLines = (ticks, x1, x2, y) => ticks.map((t) => h('g', { key: 'grid' + t }, [
+      h('line', { key: 'l', x1, x2, y1: y(t), y2: y(t), stroke: t === 0 ? '#D9D9D9' : GRID_COLOR }),
+      axisText({ key: 't', x: x1 - 8, y: y(t), dy: '0.35em', textAnchor: 'end' }, t)
+    ]));
+    const drawTrend = (w, height, labels, series) => {
+      const pad = { top: 8, right: 12, bottom: 24, left: 44 };
+      const iw = w - pad.left - pad.right, ih = height - pad.top - pad.bottom;
+      const ticks = niceTicks(Math.max(...series.flatMap((s) => s.data)));
+      const x = (i) => pad.left + (i * iw) / Math.max(labels.length - 1, 1);
+      const y = (v) => pad.top + ih - (v / ticks[4]) * ih;
+      const line = (data) => data.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ');
+      const every = labels.length <= 12 ? 1 : 5;
+      // 点多时隔几个标一个；末尾的标签离上一个太近时不标
+      const shown = (i) => i % every === 0 && (every === 1 || labels.length - 1 - i >= every);
+      return h('svg', { className: 'stats-svg', width: w, height }, [
+        gridLines(ticks, pad.left, w - pad.right, y),
+        labels.map((l, i) => shown(i) && axisText({ key: 'x' + i, x: x(i), y: height - 6, textAnchor: 'middle' }, l)),
+        h('path', { key: 'area', d: line(series[0].data) + ' L ' + x(labels.length - 1).toFixed(1) + ' ' + y(0).toFixed(1) + ' L ' + pad.left + ' ' + y(0).toFixed(1) + ' Z', fill: 'rgba(22, 119, 255, 0.1)' }),
+        series.map((s) => h('path', { key: s.label, d: line(s.data), fill: 'none', stroke: s.color, strokeWidth: 2, strokeLinejoin: 'round', strokeLinecap: 'round' }))
+      ]);
+    };
+    const drawDonut = (size, items) => {
+      const r = (size - 24) / 2, c = size / 2, circumference = 2 * Math.PI * r;
+      const total = items.reduce((s, d) => s + d.value, 0);
+      let offset = 0;
+      return h('svg', { className: 'stats-svg', width: size, height: size }, [
+        h('circle', { key: 'track', cx: c, cy: c, r, fill: 'none', stroke: GRID_COLOR, strokeWidth: 20 }),
+        items.map((d) => {
+          const dash = Math.max((d.value / total) * circumference - 2, 0);
+          const seg = h('circle', { key: d.label, cx: c, cy: c, r, fill: 'none', stroke: d.color, strokeWidth: 20,
+            strokeDasharray: dash + ' ' + (circumference - dash), strokeDashoffset: -offset, transform: 'rotate(-90 ' + c + ' ' + c + ')' },
+            h('title', null, d.label + '：' + d.value + '（' + pct(d.value, total) + '）'));
+          offset += (d.value / total) * circumference;
+          return seg;
+        })
+      ]);
+    };
+    const drawHBar = (w, height, items) => {
+      const labelW = 108, valueW = 56, barH = 14, rowH = height / items.length;
+      const max = Math.max(...items.map((d) => d.value));
+      return h('svg', { className: 'stats-svg', width: w, height }, items.map((d, i) => {
+        const cy = rowH * i + rowH / 2, bw = (d.value / max) * (w - labelW - valueW);
+        return h('g', { key: d.label }, [
+          axisText({ key: 'label', className: 'stats-label', x: labelW - 12, y: cy, dy: '0.35em', textAnchor: 'end' }, d.label),
+          h('rect', { key: 'bar', x: labelW, y: cy - barH / 2, width: bw, height: barH, rx: 2, fill: d.on ? PALETTE[0] : 'rgba(22, 119, 255, 0.25)' },
+            h('title', null, d.label + '：' + d.value + ' 件')),
+          axisText({ key: 'value', className: 'stats-label', x: labelW + bw + 8, y: cy, dy: '0.35em' }, d.value)
+        ]);
+      }));
+    };
+    const drawColumns = (w, height, items) => {
+      const pad = { top: 16, right: 8, bottom: 24, left: 44 }, radius = 2;
+      const iw = w - pad.left - pad.right, ih = height - pad.top - pad.bottom;
+      const ticks = niceTicks(Math.max(...items.map((d) => d.value)));
+      const band = iw / items.length, barW = Math.min(40, band * 0.44);
+      const y = (v) => pad.top + ih - (v / ticks[4]) * ih;
+      return h('svg', { className: 'stats-svg', width: w, height }, [
+        gridLines(ticks, pad.left, w - pad.right, y),
+        items.map((d, i) => {
+          const x = pad.left + band * i + (band - barW) / 2, top = y(d.value), bottom = y(0);
+          return h('g', { key: d.label }, [
+            // 柱条只圆上沿两个角
+            h('path', { key: 'bar', fill: PALETTE[0],
+              d: 'M' + x + ' ' + bottom + ' L' + x + ' ' + (top + radius) + ' Q' + x + ' ' + top + ' ' + (x + radius) + ' ' + top +
+                ' L' + (x + barW - radius) + ' ' + top + ' Q' + (x + barW) + ' ' + top + ' ' + (x + barW) + ' ' + (top + radius) + ' L' + (x + barW) + ' ' + bottom + ' Z' },
+              h('title', null, d.label + '：' + d.value + ' 件')),
+            axisText({ key: 'label', x: x + barW / 2, y: height - 6, textAnchor: 'middle' }, d.label)
+          ]);
+        })
+      ]);
+    };
+    function useWidth() {
+      const ref = React.useRef(null);
+      const [width, setWidth] = React.useState(0);
+      React.useEffect(() => {
+        const el = ref.current;
+        if (!el) return undefined;
+        const update = () => setWidth(Math.floor(el.clientWidth));
+        update();
+        const observer = new ResizeObserver(update);
+        observer.observe(el);
+        return () => observer.disconnect();
+      }, []);
+      return [ref, width];
+    }
+    const chartHead = (title, legend) => h('div', { className: 'stats-chart-head' }, [
+      h('span', { className: 'page-card-title', key: 'title' }, title),
+      legend ? h('span', { className: 'stats-legend', key: 'legend' },
+        legend.map((l) => h('span', { className: 'stats-legend-item', key: l.label }, [h('i', { key: 'dot', style: { background: l.color } }), l.label]))) : null
+    ]);
+    function ChartCard({ title, legend, span, draw }) {
+      const [ref, width] = useWidth();
+      return h('section', { className: 'page-card stats-chart' + (span ? ' span-' + span : '') }, [
+        chartHead(title, legend),
+        h('div', { className: 'stats-chart-body', ref }, width > 0 ? draw(width) : null)
+      ]);
+    }
+    function StatsPage() {
+      const [range, setRange] = React.useState('近30日');
+      const [unit, setUnit] = React.useState('全部单位');
+      const [category, setCategory] = React.useState('全部类别');
+      const d = statsData(range, unit, category);
+      const kpis = [
+        { key: 'total', title: '线索受理总量', value: d.kpis.total, suffix: '件' },
+        { key: 'doneRate', title: '办结率', value: +(d.kpis.doneRate * 100).toFixed(1), precision: 1, suffix: '%' },
+        { key: 'onTimeRate', title: '按期办结率', value: +(d.kpis.onTimeRate * 100).toFixed(1), precision: 1, suffix: '%' },
+        { key: 'overdue', title: '超期未办', value: d.kpis.overdue, suffix: '件' }
+      ];
+      const compTotal = d.composition.items.reduce((s, it) => s + it.value, 0);
+      return h('div', { className: 'page-cards' }, [
+        // 筛选行：时间范围 + 下拉查询项在左，数据更新时间在右
+        h('section', { className: 'page-card stats-filter', key: 'filter' }, [
+          h('div', { className: 'stats-filter-left' }, [
+            h(Segmented, { key: 'range', value: range, options: Object.keys(RANGES), onChange: setRange }),
+            h(Select, { key: 'unit', value: unit, options: filterOptions('全部单位', UNITS), onChange: setUnit, 'aria-label': '办理单位', style: { width: 176 } }),
+            h(Select, { key: 'category', value: category, options: filterOptions('全部类别', CATEGORIES), onChange: setCategory, 'aria-label': '线索类别', style: { width: 152 } })
+          ]),
+          h('span', { className: 'stats-updated', key: 'updated' }, '数据更新时间：2026-12-04 18:00')
+        ]),
+        // 指标卡：涨跌的颜色按好坏判断——只有「超期未办」是下降为好
+        h('div', { className: 'stats-kpis', key: 'kpis' }, kpis.map((k, i) => {
+          const delta = d.kpis.deltas[i], up = delta >= 0;
+          return h('section', { className: 'page-card stats-kpi', key: k.key }, [
+            h(Statistic, { key: 'stat', title: k.title, value: k.value, precision: k.precision, suffix: k.suffix }),
+            h('div', { className: 'stats-kpi-delta', key: 'delta', style: { color: up === (i !== 3) ? '#52C41A' : '#FF4D4F' } }, [
+              h('span', { className: 'stats-kpi-delta-label', key: 'label' }, '较上期'),
+              h(up ? AntIcons.RiseOutlined : AntIcons.FallOutlined, { key: 'icon' }),
+              Math.abs(delta).toFixed(1) + '%'
+            ])
+          ]);
+        })),
+        // 图表区：5 列网格，左宽右窄——趋势图与条形图各占 3 列，环形图与柱状图各占 2 列
+        h('div', { className: 'stats-grid', key: 'grid' }, [
+          h(ChartCard, { key: 'trend', title: '线索受理与办结趋势', span: 3, legend: d.trend.map((s) => ({ label: s.label, color: s.color })),
+            draw: (w) => drawTrend(w, 260, d.labels, d.trend) }),
+          h('section', { className: 'page-card stats-chart span-2', key: 'composition' }, [
+            chartHead(d.composition.title),
+            h('div', { className: 'stats-donut' }, [
+              h('div', { className: 'stats-donut-ring', key: 'ring' }, [
+                drawDonut(144, d.composition.items),
+                h('div', { className: 'stats-donut-center' }, [h('strong', { key: 'value' }, compTotal.toLocaleString('zh-CN')), h('span', { key: 'label' }, '线索总量')])
+              ]),
+              h('ul', { className: 'stats-donut-legend', key: 'legend' }, d.composition.items.map((it) =>
+                h('li', { key: it.label }, [h('i', { key: 'dot', style: { background: it.color } }), it.label,
+                  h('span', { className: 'val', key: 'value' }, it.value), h('span', { className: 'pct', key: 'pct' }, pct(it.value, compTotal))])))
+            ])
+          ]),
+          h(ChartCard, { key: 'units', title: '各办理单位受理量', span: 3, draw: (w) => drawHBar(w, 260, d.units) }),
+          h(ChartCard, { key: 'duration', title: '办理时长分布', span: 2, draw: (w) => drawColumns(w, 260, d.duration) })
+        ])
+      ]);
+    }
+    createRoot(statsMount).render(h(ConfigProvider, { locale: zhCN }, h(StatsPage)));
+  }
+
   // ===== 应用框架：顶栏一级导航 + 侧边菜单（按 Figma「产品」设计还原） =====
   const appNavMount = document.getElementById('app-nav-mount');
   if (appNavMount && !appNavMount.dataset.pkInit) {
@@ -626,7 +1097,9 @@ function renderAll() {
     const page = location.pathname.split('/').pop();
     const links = [
       { label: '新建/编辑表单', href: 'scene-entry.html', icon: 'FormOutlined' },
-      { label: '复杂数据展示', href: 'scene-display.html', icon: 'TableOutlined' }
+      { label: '复杂数据展示', href: 'scene-display.html', icon: 'TableOutlined' },
+      { label: '报表', href: 'scene-report.html', icon: 'ReconciliationOutlined' },
+      { label: '统计', href: 'scene-stats.html', icon: 'BarChartOutlined' }
     ];
     const kids = [];
     links.forEach(function (l) {

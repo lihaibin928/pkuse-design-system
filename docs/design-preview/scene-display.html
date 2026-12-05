@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>复杂数据展示 · Pkuse Design 页面模版</title>
-  <link rel="stylesheet" href="assets/theme.css?v=130" />
+  <link rel="stylesheet" href="assets/theme.css?v=145" />
 </head>
-<body class="app-frame">
+<body class="app-frame" data-tpl="scene-display">
   <header class="lm-header af-header">
     <span class="lm-logo-icon"></span>
     <span class="lm-brand">产品研发部创新研发中心</span>
@@ -15,12 +15,7 @@
       <span class="lm-menu-scroll" id="app-nav-mount">正在加载导航…</span>
       <span class="nav-arrow" id="nav-arrow-right" aria-label="向右滚动">›</span>
     </span>
-    <span class="lm-actions">
-      <span class="af-badge">Ai⁺</span>
-      <span class="lm-help">?</span>
-      <span class="lm-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a6.5 6.5 0 0 0-6.5 6.5v3.3c0 .6-.24 1.18-.66 1.6l-1.2 1.2c-.63.64-.18 1.72.73 1.72h15.26c.9 0 1.36-1.08.72-1.72l-1.2-1.2a2.26 2.26 0 0 1-.65-1.6V8.5A6.5 6.5 0 0 0 12 2z"/><path d="M9.4 17.6a2.7 2.7 0 0 0 5.2 0h-5.2z"/></svg></span>
-      <span class="lm-avatar">管</span>
-    </span>
+    <span class="lm-actions" id="app-actions-mount"></span>
   </header>
   <div class="af-body">
     <aside class="af-sider">
@@ -32,7 +27,8 @@
       </div>
     </main>
   </div>
-  <script src="vendor/protable.js?v=130"></script>
+  <script src="vendor/protable.js?v=145"></script>
+  <script src="assets/layout.js?v=145"></script>
   <script>
     var navScroll = document.getElementById('app-nav-mount');
     var arrowL = document.getElementById('nav-arrow-left');

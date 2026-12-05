@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>布局 · Pkuse Design 设计规范</title>
-  <link rel="stylesheet" href="assets/theme.css?v=130" />
+  <link rel="stylesheet" href="assets/theme.css?v=145" />
 </head>
 <body data-page="app-layout">
   <div class="shell">
@@ -33,26 +33,26 @@
               <div class="lm-page">
                 <div class="lm-page-top">
                   <div class="lm-crumb">Home / List / App</div>
-                  <span class="lm-tag">主显示区 内边距 16px</span>
+                  <span class="lm-tag">主显示区 内边距 14px</span>
                 </div>
                 Content
               </div>
             </div>
           </div>
         </div>
-        <p class="note" style="margin:16px 0 0">从属关系：应用 → 顶栏一级导航（nav）→ 侧边菜单项（subnav）→ 页面（主显示区）；侧边菜单只放当前业务模块的菜单，不显示分组标签，详情页从列表页进入、不单独占菜单项。当前项在侧边菜单中为通栏实色 <code>#0C76F0</code> 蓝条白字，顶栏当前项为主色文字加主色短下划线。</p>
+        <p class="note" style="margin:16px 0 0">从属关系：应用 → 顶栏一级导航（nav）→ 侧边菜单项（subnav）→ 页面（主显示区）；侧边菜单只放当前业务模块的菜单，不显示分组标签，详情页从列表页进入、不单独占菜单项。当前项在侧边菜单中为通栏实色 <code>#0C76F0</code>、圆角 <code>5px</code> 的蓝条白字，顶栏当前项为主色文字加主色短下划线。</p>
       </div>
 
       <div class="card">
         <h3 style="margin-top:0">结构规范</h3>
         <p>应用框架由固定的顶栏、固定的侧边菜单和独立滚动的主显示区组成。以下是落地时的关键参数：</p>
-        <p>顶栏高 <code>60px</code>，底色 <code>#EBF4FE</code> 加切图底图；左起徽标、品牌字与一级导航（纯文字项，选中项为主色文字加 2px 主色短下划线，超出宽度时可左右滑动），右端为 Ai⁺ 徽标、帮助、通知与用户头像。</p>
-        <p>侧边菜单宽 <code>235px</code>，底色 <code>#F2F7FD</code> 加切图底图，右缘带阴影；菜单项通栏，高 <code>43px</code>、项间距 <code>6px</code>，图标 20px，文字 Inter 16px/500 <code>#4E5969</code>；选中项为通栏实色 <code>#0C76F0</code>，文字与图标为白色。</p>
-        <p>主显示区背景 <code>#F7FBFF</code>，四周内边距 <code>16px</code>，顶栏与侧边菜单固定、仅主显示区滚动；页面内容放在白底 8px 圆角的卡片里。</p>
-        <p style="margin-bottom:0">定稿原型：<a href="scene-entry.html">新建/编辑表单</a> · <a href="scene-display.html">复杂数据展示</a>。</p>
+        <p>顶栏高 <code>60px</code>，底色 <code>#EBF4FE</code> 加切图底图；左起徽标、品牌字与一级导航（纯文字项，选中项为主色文字加 2px 主色短下划线，超出宽度时可左右滑动），右端为操作区：Ai⁺ 徽标、帮助、通知与用户头像，图标与样式取 Ant Design（帮助、通知为 antd 图标，头像为 antd <code>Avatar</code>）。</p>
+        <p>侧边菜单宽 <code>235px</code>，底色 <code>#F2F7FD</code> 加切图底图，右缘带阴影；菜单项通栏，高 <code>43px</code>、项间距 <code>6px</code>、圆角 <code>5px</code>，图标 20px，文字 Inter 16px/500 <code>#4E5969</code>；选中项为通栏实色 <code>#0C76F0</code>，文字与图标为白色。</p>
+        <p>主显示区背景 <code>#F7FBFF</code>，四周内边距 <code>14px</code>，顶栏与侧边菜单固定、仅主显示区滚动；页面内容放在白底 8px 圆角的卡片里。</p>
+        <p style="margin-bottom:0">定稿原型：<a href="scene-entry.html" data-full="1">新建/编辑表单</a> · <a href="scene-display.html" data-full="1">复杂数据展示</a> · <a href="scene-report.html" data-full="1">报表</a> · <a href="scene-stats.html" data-full="1">统计</a>。</p>
       </div>
     </main>
   </div>
-  <script src="assets/layout.js?v=130"></script>
+  <script src="assets/layout.js?v=145"></script>
 </body>
 </html>
