@@ -5,7 +5,7 @@
 > **本项目默认先出静态页面**（何时出静态页见 SKILL.md「静态页面模式」）：新界面一律先按 `../SKILL.md`「Pkuse 生成规则」的通用规则和本目录的场景规则生成 `docs/static-pages/` 下的单文件 HTML（自带应用框架壳、pk token 写成 `:root` CSS 变量），用户确认后再按需落 React；静态页与 React 实现共用同一套规则，不要做出两套视觉。
 
 - **位置**：`docs/static-pages/<模块>-<页面>.html`，一页一个文件；资产复制到 `docs/static-pages/assets/`（来源：`xhxj-admin/public/images`、`xhxj-admin/public/fonts`）。
-- **形态**：单文件、自包含——内联 CSS 与原生 JS（写多少见下面「交互分三级」），不依赖 dev server、不接 mock、不引 antd；带完整应用框架壳（60px 顶栏 + 235px 侧边菜单 + 四周 16px 的主显示区），视觉严格按 `../SKILL.md`「Pkuse 生成规则」的通用规则和本目录的场景规则：pk token 写成 `:root` CSS 变量，字号 / 行高 / 间距 / 表头色 / 行高一致等规则与 React 实现同口径。
+- **形态**：单文件、自包含——内联 CSS 与原生 JS（写多少见下面「交互分三级」），不依赖 dev server、不接 mock、不引 antd；带完整应用框架壳（60px 顶栏 + 235px 侧边菜单 + 四周 14px 的主显示区），视觉严格按 `../SKILL.md`「Pkuse 生成规则」的通用规则和本目录的场景规则：pk token 写成 `:root` CSS 变量，字号 / 行高 / 间距 / 表头色 / 行高一致等规则与 React 实现同口径。
 - **内容**：用真实感的演示数据（沿用 `xhxj-admin/mock` 的种子文案，不用 Lorem）；默认态必须有；空态 / 错误态 / 禁用态 / 只读态有差异的，另出 `<页面>-empty.html`、`<页面>-readonly.html` 等变体，或在同页并列成区块。
 - **交互分三级，按需选，默认 L1**（用户 2026-12-03 确认）：
   - **L1 展示稿**：少量原生 JS 做关键切换（展开 / 收起、弹窗、视图切换、选中态），不写业务逻辑。

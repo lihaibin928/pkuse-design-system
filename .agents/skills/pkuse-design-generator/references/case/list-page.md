@@ -1,4 +1,4 @@
-<!-- 从原 DESIGN.md「页面模版与布局规范」移入（2026-12-04）。适用范围：数据列表页（ProTable）。 -->
+<!-- 从原 DESIGN.md「页面模版与布局规范」移入（2026-12-04）。适用范围：数据列表页（ProTable）。对应页面模版：docs/design-preview/scene-display.html（预览站「页面模版 › 复杂数据展示」）。 -->
 
 # 列表页（ProTable）
 

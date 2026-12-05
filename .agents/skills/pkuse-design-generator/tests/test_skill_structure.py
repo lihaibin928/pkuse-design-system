@@ -1,10 +1,11 @@
 # .agents/skills/pkuse-design-generator/tests/test_skill_structure.py
 from pathlib import Path
+import re
 import unittest
 
 ROOT = Path(__file__).parents[1]
 # 场景规则：case/ 下一个场景一个文件。没有 INDEX.md——场景索引、读法与优先级写在 SKILL.md 里（用户 2026-12-04 定的结构）
-CASE_FILES = ("app-frame.md", "form-page.md", "list-page.md", "static-page.md")
+CASE_FILES = ("app-frame.md", "home-page.md", "form-page.md", "list-page.md", "report-page.md", "stats-page.md", "static-page.md")
 # DESIGN.md 的规范内容与 Ant Design 官方 design.md 保持一致：front-matter 的 Token 值与官方相同，之后是官方的九个
 # 二级标题；只有 name、description 和正文里四句自我表述按 Pkuse Design 写（用户 2026-12-04 逐处指定）。
 # Pkuse 自己的规则不在里面：「DESIGN.md 内容和 Ant Design 官方保持一致，不一致的提取到 SKILL.md」
@@ -20,6 +21,9 @@ BASELINE_HEADINGS = [
     "## 定制",
 ]
 PKUSE_HEADINGS = ["## Pkuse 生成规则", "### 色彩", "### 必守规则", "### 组件使用约定"]
+# 一个页面模版对应 case/ 里一个规则文件（用户 2026-12-04）：规则文件头部注释写明对应的预览站页面，导航「页面模版」下每一项都有规则
+TEMPLATE_PAGES = {"app-frame.md": "scene-frame.html", "home-page.md": "scene-home.html", "form-page.md": "scene-entry.html", "list-page.md": "scene-display.html", "report-page.md": "scene-report.html", "stats-page.md": "scene-stats.html"}
+PREVIEW = ROOT.parents[2] / "docs" / "design-preview"
 
 
 class SkillStructureTest(unittest.TestCase):
@@ -115,6 +119,20 @@ class SkillStructureTest(unittest.TestCase):
         self.assertIn("../SKILL.md", static_page)
         # 用户 2026-12-04 确认：新增 / 编辑是独立页面
         self.assertIn("新增 / 编辑是独立页面", (ROOT / "references/case/list-page.md").read_text(encoding="utf-8"))
+
+    @unittest.skipUnless((PREVIEW / "assets/layout.js").is_file(), "预览站不在本仓库时跳过")
+    def test_each_template_page_pairs_with_one_case_file(self) -> None:
+        # 规则文件 → 模版页：文件存在，且写进了导航「页面模版」
+        nav_text = (PREVIEW / "assets/layout.js").read_text(encoding="utf-8")
+        block = re.search(r"\['scenes', '页面模版', \[(.*?)\]\]", nav_text, re.S)
+        self.assertIsNotNone(block)
+        listed = [f"{page_id}.html" for page_id in re.findall(r"\['([a-z0-9-]+)',", block.group(1))]
+        for case_name, page in TEMPLATE_PAGES.items():
+            self.assertIn(page, (ROOT / "references/case" / case_name).read_text(encoding="utf-8"), case_name)
+            self.assertTrue((PREVIEW / page).is_file(), page)
+            self.assertIn(page, listed, page)
+        # 模版页 → 规则文件：导航里每一项都对应一个规则文件，不多也不少（一个场景一个页面，不设目录页——用户 2026-12-05）
+        self.assertCountEqual(listed, TEMPLATE_PAGES.values())
 
     def test_component_files_drop_abstract_dom_and_keep_when_to_use(self) -> None:
         button = (ROOT / "references/antd/components/button.md").read_text(encoding="utf-8")

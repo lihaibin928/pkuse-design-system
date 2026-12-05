@@ -47,10 +47,13 @@ description: Generates complete enterprise React admin sub-applications using Um
 - `DESIGN.md`：设计规范，规范内容与 Ant Design 官方 `design.md` 保持一致——Design Token（front-matter），加概述、色彩、字体、布局、层级与深度、形状、组件、对与错、定制九节；系统名称和正文里四句自我表述按 Pkuse Design 写，其余与官方相同。不放 Pkuse 规则；要看基线的视觉效果，打开 `docs/design-preview/index.html` 对照。
 - `case/`：各场景的页面规则，一个场景一个文件，只管对应的那个场景；属于某个场景的规则写在这里，通用的写进本文件的「Pkuse 生成规则」。按要做的东西选读：
   - 应用框架（顶栏、侧边菜单、主显示区、切图资产）→ `app-frame.md`
+  - 首页（工作台）→ `home-page.md`（初版，随预览页迭代）
   - 新建 / 编辑表单 → `form-page.md`（表单页模版）
   - 数据列表 → `list-page.md`（列表页模版）
+  - 报表（汇总表格 + 合计 + 导出）→ `report-page.md`（初版，随预览页迭代）
+  - 统计（指标卡 + 图表的看板）→ `stats-page.md`（初版，随预览页迭代，图表库待定）
   - 单文件静态页 → `static-page.md`（独立静态页）
-  - 这些场景的定稿原型：表单页见 `docs/design-preview/scene-entry.html`，列表页见 `scene-display.html`，布局结构示意见 `app-layout.html`（预览站「布局」页）；样式细节以 `docs/design-preview/assets/theme.css` 为准。
+  - 一个页面模版对应上面一个规则文件：应用框架 → `docs/design-preview/scene-frame.html`（可交互：切换一级导航，点「首页」看通栏状态），首页 → `scene-home.html`，表单页 → `scene-entry.html`，列表页 → `scene-display.html`，报表 → `scene-report.html`，统计 → `scene-stats.html`，都在预览站「页面模版」下，每个模版页顶部的切换条可以到达其他模版。布局结构示意见 `app-layout.html`；样式细节以 `docs/design-preview/assets/theme.css` 为准。独立静态页是交付形态的说明，不对应模版页。
 - `antd/`：antd 官方资料，原文和从原文拆出的摘要放在一起。
   - `components/`：按组件拆好的摘要，一个组件一个文件，只保留 antd 官方内容——简介、何时使用、第一个示例和语义槽，**不含 API 属性表**。先读 `INDEX.md` 确定用哪些组件，再只打开实际用到的 `<name>.md`；Pkuse 对各组件的用法约定在本文件的「组件使用约定」。
   - `llms-full-cn.txt`、`llms-semantic-cn.md`：两份官方快照，是权威原文，只在拆分文件不够用时按章节搜索，不要整份阅读。`llms-full-cn.txt` 是组件文档全文（属性表、全部示例、主题变量、FAQ），搜 `## <name>-cn`；`llms-semantic-cn.md` 是组件的语义结构（部件、用法示例、DOM 结构），搜 `<name>-cn Semantic`——拆分文件里没有「语义槽」一节的组件，官方也未提供语义描述，不必去搜。
@@ -99,7 +102,7 @@ Pkuse 对各组件的用法约定。与「必守规则」重复的条目不再�
 
 - 选择 Token、密度或主题时，阅读 `references/DESIGN.md`（官方 design.md 的中文译文）。
 - 生成页面时遵循 `references/case/` 里对应场景的文件：场景规则覆盖「Pkuse 生成规则」，Pkuse 生成规则覆盖 antd 基线，适用范围小的为准。场景文件里与 antd 默认值不同的地方（如主显示区背景、侧边菜单选中态）是有意覆盖，不要改回默认。
-- 应用框架、表单页、列表页的尺寸、配色和结构以场景文件为准，不要凭记忆写数值；其中列出的切图与字体资产从 `docs/design-preview/assets/` 复制。
+- 应用框架、表单页、列表页、报表页、统计页的尺寸、配色和结构以场景文件为准，不要凭记忆写数值；其中列出的切图与字体资产从 `docs/design-preview/assets/` 复制。
 - 新增 / 编辑是独立页面：从列表进入表单页，完成后返回列表，不用 Drawer 或 Modal 承载新增 / 编辑（用户 2026-12-04 确认，规则见 `references/case/list-page.md`）。
 - 保留 `/design-system` 预览路由，便于对照基线 Token 和组件。
 - 页面只依赖 feature services / hooks，不得直接读取 `mock/`。
