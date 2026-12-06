@@ -9,14 +9,17 @@ description: Generates complete enterprise React admin sub-applications using Um
 
 对用户的全部回复使用简体中文：询问补全信息、进度说明、校验结果和最终汇报均用中文。代码标识符、命令、路径、权限码和 Token 名称保持原样。
 
-## 静态页面模式（本项目的默认交付形态）
+## 原型页面模式（本项目的默认交付形态）
 
-用户提出**新的界面 / 页面**需求时，默认先产出静态页面，不直接改 React 代码（用户 2026-12-02 确认）。
+用户提出**新的界面 / 页面**需求时，默认直接产出一个用 React 搭出来、可以交互的原型页，不直接改业务工程的 React 代码（用户 2026-12-06 确认：原型就是 React 构成的、可以交互的 HTML 页面，取代 2026-12-02 的单文件静态页和 2026-12-03 的 L1–L3 三级交互）。
 
-- **选级**：交互分三级——L1 展示稿 / L2 提交校验 / L3 本地落库与跨页联动，默认 L1。用户只描述界面 → L1；提到提交时要校验、拦截 → L2；提到提交后能在列表里看到、改了要保存、流程要能走通 → L3。拿不准按低的出，并在汇报里说明可以升到哪一级。
-- **落 React**：静态页经用户确认后，**用户明确要求时**再实现到 `xhxj-admin`（走下方工作流第 6–9 步）；静态页保留作设计稿，不删。
-- **例外**：已有页面的小改动（文案、列、显隐、样式微调）不必出静态页，直接改 `xhxj-admin`。
-- 页面放在哪里、自包含要求、三级交互各自要做什么、L3 的边界和自检方法，全部按 `references/case/static-page.md` 执行。
+- **形态**：一个 HTML 页面加载共享的 React / antd 组件包，用真实组件搭页面，自带应用框架壳；不需要起 dev server，双击或任意静态服务都能打开。
+- **交互**：全部是真实组件的行为（Form 校验、Table 筛选分页、弹窗、反馈），页面上出现的操作都要有响应。不再分 L1 / L2 / L3。
+- **唯一的开关——接不接 mock 数据**，默认接：数据来自页面内置的 mock，主流程端到端走得通（列表 → 新建 / 编辑 → 提交 → 回到列表）。只有用户明确只要看某一页的版式时才不接，操作只做页面内反馈。拿不准按接 mock 出，并在汇报里说明。
+- **放在哪**：目前没有业务工程，原型页先放在预览站的 `docs/design-preview/prototypes/`，组件包、样式和起始模板都用这个仓库里现成的。
+- **落业务工程**：原型经用户确认后，**用户明确要求时**再实现到业务工程（走下方工作流第 6–9 步）；业务工程有了再定它的路径。原型页保留作设计稿，不删。
+- **例外**：已有页面的小改动（文案、列、显隐、样式微调）不必出原型，直接改业务工程。
+- 页面放在哪里、组件包从哪来、mock 数据的边界和自检方法，全部按 `references/case/prototype-page.md` 执行。
 
 ## 输入源
 
@@ -52,8 +55,8 @@ description: Generates complete enterprise React admin sub-applications using Um
   - 数据列表 → `list-page.md`（列表页模版）
   - 报表（汇总表格 + 合计 + 导出）→ `report-page.md`（初版，随预览页迭代）
   - 统计（指标卡 + 图表的看板）→ `stats-page.md`（初版，随预览页迭代，图表库待定）
-  - 单文件静态页 → `static-page.md`（独立静态页）
-  - 一个页面模版对应上面一个规则文件：应用框架 → `docs/design-preview/scene-frame.html`（可交互：切换一级导航，点「首页」看通栏状态），首页 → `scene-home.html`，表单页 → `scene-entry.html`，列表页 → `scene-display.html`，报表 → `scene-report.html`，统计 → `scene-stats.html`，都在预览站「页面模版」下，每个模版页顶部的切换条可以到达其他模版。布局结构示意见 `app-layout.html`；样式细节以 `docs/design-preview/assets/theme.css` 为准。独立静态页是交付形态的说明，不对应模版页。
+  - 原型页（React 构成的可交互 HTML 页）→ `prototype-page.md`
+  - 一个页面模版对应上面一个规则文件：应用框架 → `docs/design-preview/scenes/scene-frame.html`（可交互：切换一级导航，点「首页」看通栏状态，点侧边菜单右下角的圆钮看收起状态），首页 → `scene-home.html`，表单页 → `scene-entry.html`，列表页 → `scene-display.html`，报表 → `scene-report.html`，统计 → `scene-stats.html`，都在预览站「页面模版」下（模版页统一放在 `docs/design-preview/scenes/`，左侧导航的六个直达链接在新标签页打开，不设目录页），每个模版页顶部的切换条可以到达其他模版。布局结构示意见 `app-layout.html`；样式细节以 `docs/design-preview/assets/theme.css` 为准。原型页是交付形态的说明，不对应模版页。
 - `antd/`：antd 官方资料，原文和从原文拆出的摘要放在一起。
   - `components/`：按组件拆好的摘要，一个组件一个文件，只保留 antd 官方内容——简介、何时使用、第一个示例和语义槽，**不含 API 属性表**。先读 `INDEX.md` 确定用哪些组件，再只打开实际用到的 `<name>.md`；Pkuse 对各组件的用法约定在本文件的「组件使用约定」。
   - `llms-full-cn.txt`、`llms-semantic-cn.md`：两份官方快照，是权威原文，只在拆分文件不够用时按章节搜索，不要整份阅读。`llms-full-cn.txt` 是组件文档全文（属性表、全部示例、主题变量、FAQ），搜 `## <name>-cn`；`llms-semantic-cn.md` 是组件的语义结构（部件、用法示例、DOM 结构），搜 `<name>-cn Semantic`——拆分文件里没有「语义槽」一节的组件，官方也未提供语义描述，不必去搜。

@@ -5,7 +5,7 @@ import unittest
 
 ROOT = Path(__file__).parents[1]
 # 场景规则：case/ 下一个场景一个文件。没有 INDEX.md——场景索引、读法与优先级写在 SKILL.md 里（用户 2026-12-04 定的结构）
-CASE_FILES = ("app-frame.md", "home-page.md", "form-page.md", "list-page.md", "report-page.md", "stats-page.md", "static-page.md")
+CASE_FILES = ("app-frame.md", "home-page.md", "form-page.md", "list-page.md", "report-page.md", "stats-page.md", "prototype-page.md")
 # DESIGN.md 的规范内容与 Ant Design 官方 design.md 保持一致：front-matter 的 Token 值与官方相同，之后是官方的九个
 # 二级标题；只有 name、description 和正文里四句自我表述按 Pkuse Design 写（用户 2026-12-04 逐处指定）。
 # Pkuse 自己的规则不在里面：「DESIGN.md 内容和 Ant Design 官方保持一致，不一致的提取到 SKILL.md」
@@ -21,9 +21,11 @@ BASELINE_HEADINGS = [
     "## 定制",
 ]
 PKUSE_HEADINGS = ["## Pkuse 生成规则", "### 色彩", "### 必守规则", "### 组件使用约定"]
-# 一个页面模版对应 case/ 里一个规则文件（用户 2026-12-04）：规则文件头部注释写明对应的预览站页面，导航「页面模版」下每一项都有规则
+# 一个页面模版对应 case/ 里一个规则文件（用户 2026-12-04）：规则文件头部注释写明对应的模版页；模版页统一放在预览站的 scenes/ 下，
+# 导航「页面模版」的六个直达链接（layout.js）每一项都有规则文件
 TEMPLATE_PAGES = {"app-frame.md": "scene-frame.html", "home-page.md": "scene-home.html", "form-page.md": "scene-entry.html", "list-page.md": "scene-display.html", "report-page.md": "scene-report.html", "stats-page.md": "scene-stats.html"}
 PREVIEW = ROOT.parents[2] / "docs" / "design-preview"
+SCENES = PREVIEW / "scenes"
 
 
 class SkillStructureTest(unittest.TestCase):
@@ -114,25 +116,27 @@ class SkillStructureTest(unittest.TestCase):
             self.assertEqual(sum(1 for l in hs if l.startswith("# ")), 1, name)
             self.assertFalse(any(l.startswith("####") for l in hs), name)
         # 通用规则在 SKILL.md：场景文件不再把读者指向 DESIGN.md 的 Pkuse 规则
-        static_page = (ROOT / "references/case/static-page.md").read_text(encoding="utf-8")
-        self.assertNotIn("../DESIGN.md", static_page)
-        self.assertIn("../SKILL.md", static_page)
+        prototype_page = (ROOT / "references/case/prototype-page.md").read_text(encoding="utf-8")
+        self.assertNotIn("../DESIGN.md", prototype_page)
+        self.assertIn("../SKILL.md", prototype_page)
         # 用户 2026-12-04 确认：新增 / 编辑是独立页面
         self.assertIn("新增 / 编辑是独立页面", (ROOT / "references/case/list-page.md").read_text(encoding="utf-8"))
 
     @unittest.skipUnless((PREVIEW / "assets/layout.js").is_file(), "预览站不在本仓库时跳过")
     def test_each_template_page_pairs_with_one_case_file(self) -> None:
-        # 规则文件 → 模版页：文件存在，且写进了导航「页面模版」
+        # 规则文件 → 模版页：文件在 scenes/ 下，且写进了导航「页面模版」
         nav_text = (PREVIEW / "assets/layout.js").read_text(encoding="utf-8")
         block = re.search(r"\['scenes', '页面模版', \[(.*?)\]\]", nav_text, re.S)
         self.assertIsNotNone(block)
-        listed = [f"{page_id}.html" for page_id in re.findall(r"\['([a-z0-9-]+)',", block.group(1))]
+        listed = [f"{page_id}.html" for page_id in re.findall(r"\['(?:scenes/)?([a-z0-9-]+)',", block.group(1))]
         for case_name, page in TEMPLATE_PAGES.items():
-            self.assertIn(page, (ROOT / "references/case" / case_name).read_text(encoding="utf-8"), case_name)
-            self.assertTrue((PREVIEW / page).is_file(), page)
+            self.assertIn(f"scenes/{page}", (ROOT / "references/case" / case_name).read_text(encoding="utf-8"), case_name)
+            self.assertTrue((SCENES / page).is_file(), page)
             self.assertIn(page, listed, page)
-        # 模版页 → 规则文件：导航里每一项都对应一个规则文件，不多也不少（一个场景一个页面，不设目录页——用户 2026-12-05）
+        # 模版页 → 规则文件：导航里每一项都对应一个规则文件，不多也不少（一个场景一个页面，不设目录页——用户 2026-12-05 定、2026-12-06 重申；
+        # 同日模版页收进 scenes/ 文件夹，六个直达链接在新标签页打开）
         self.assertCountEqual(listed, TEMPLATE_PAGES.values())
+        self.assertFalse((SCENES / "index.html").exists())
 
     def test_component_files_drop_abstract_dom_and_keep_when_to_use(self) -> None:
         button = (ROOT / "references/antd/components/button.md").read_text(encoding="utf-8")
@@ -152,6 +156,18 @@ class SkillStructureTest(unittest.TestCase):
         self.assertIn("组件使用约定", components_index)
         self.assertNotIn("rule/global.md", components_index)
         self.assertNotIn("references/DESIGN.md", components_index)
+
+    @unittest.skipUnless((PREVIEW / "vendor/protable.js").is_file(), "预览站不在本仓库时跳过")
+    def test_prototype_kit_lives_in_this_repo(self) -> None:
+        # 没有业务工程时，原型页靠本仓库的组件包、样式和起始模板（用户 2026-12-06）
+        prototype = (ROOT / "references/case/prototype-page.md").read_text(encoding="utf-8")
+        for phrase in ("docs/design-preview/prototypes/", "_template.html", "vendor/protable.js", "assets/theme.css"):
+            self.assertIn(phrase, prototype)
+        entry = (PREVIEW / "vendor/src/entry.js").read_text(encoding="utf-8")
+        self.assertIn("window.pk = {", entry)
+        template = PREVIEW / "prototypes" / "_template.html"
+        self.assertTrue(template.is_file())
+        self.assertIn("../vendor/protable.js", template.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

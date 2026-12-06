@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>页面名 · 产品名</title>
+  <link rel="stylesheet" href="../assets/theme.css?v=180" />
+</head>
+<body class="app-frame proto-page">
+  <!--
+    原型页起始模板：复制成 <模块>-<页面>.html 再改，规则见 skill 的 references/case/prototype-page.md。
+    组件包和样式直接引用设计规范仓库里现成的文件（预览站共用同一份），不要复制。
+    顶栏右侧操作区和侧边菜单的收起按钮由组件包自动挂上；顶栏一级导航、侧边菜单和页面内容在底部脚本里渲染。
+  -->
+  <header class="lm-header af-header">
+    <span class="lm-logo-icon"></span>
+    <span class="lm-brand">产品研发部创新研发中心</span>
+    <span class="lm-menu">
+      <span class="nav-arrow" id="nav-arrow-left" aria-label="向左滚动">‹</span>
+      <span class="lm-menu-scroll" id="proto-nav-mount"></span>
+      <span class="nav-arrow" id="nav-arrow-right" aria-label="向右滚动">›</span>
+    </span>
+    <span class="lm-actions" id="app-actions-mount"></span>
+  </header>
+  <div class="af-body">
+    <aside class="af-sider">
+      <div id="proto-sider-mount" class="af-sider-menu"></div>
+    </aside>
+    <main class="af-content">
+      <div class="af-inner" id="proto-page-mount"></div>
+    </main>
+  </div>
+  <script src="../vendor/protable.js?v=180"></script>
+  <script>
+    (function () {
+      var pk = window.pk;                      // React、createRoot、antd、icons、dayjs、locale
+      var h = pk.React.createElement;
+
+      // ===== 顶栏一级导航：换成原型的模块名，当前模块加 on =====
+      var MODULES = ['执法线索管理', '执法行为管理', '执法结果管理'];
+      pk.createRoot(document.getElementById('proto-nav-mount')).render(
+        h('nav', null, MODULES.map(function (m, i) { return h('span', { key: m, className: 'nav-item' + (i === 0 ? ' on' : '') }, m); })));
+
+      // ===== 侧边菜单：当前业务模块的菜单项（图标名 + 文字），当前项加 on =====
+      var MENU = [['FormOutlined', '线索登记'], ['TableOutlined', '线索列表']];
+      pk.createRoot(document.getElementById('proto-sider-mount')).render(
+        h('nav', null, MENU.map(function (it, i) {
+          return h('a', { key: it[1], className: 'af-menu-item' + (i === 0 ? ' on' : ''), title: it[1], href: 'javascript:void(0)' },
+            [h(pk.icons[it[0]], { key: 'icon' }), h('span', { key: 'text' }, it[1])]);
+        })));
+
+      // ===== 页面代码写在这里：白卡片用 .page-card，多张卡片的外层用 .page-cards；接 mock 时把主流程走通 =====
+      function Page() {
+        var message = pk.antd.App.useApp().message;   // 提示走 App.useApp()，不用原生弹窗
+        return h('div', { className: 'page-cards' },
+          h('section', { className: 'page-card' }, [
+            h('div', { key: 'title', className: 'page-card-title' }, '把页面内容写在这里'),
+            h(pk.antd.Button, { key: 'btn', type: 'primary', onClick: function () { message.success('操作成功'); } }, '主要操作')
+          ]));
+      }
+      pk.createRoot(document.getElementById('proto-page-mount')).render(
+        h(pk.antd.ConfigProvider, { locale: pk.locale }, h(pk.antd.App, null, h(Page))));
+
+      // ===== 顶栏导航的滚动箭头：导航超出可视宽度时出现 =====
+      var navScroll = document.getElementById('proto-nav-mount');
+      var arrowL = document.getElementById('nav-arrow-left');
+      var arrowR = document.getElementById('nav-arrow-right');
+      function updateNavArrows() {
+        var max = navScroll.scrollWidth - navScroll.clientWidth;
+        arrowL.classList.toggle('disabled', navScroll.scrollLeft <= 1);
+        arrowR.classList.toggle('disabled', navScroll.scrollLeft >= max - 1);
+      }
+      arrowL.addEventListener('click', function () { navScroll.scrollBy({ left: -240, behavior: 'smooth' }); });
+      arrowR.addEventListener('click', function () { navScroll.scrollBy({ left: 240, behavior: 'smooth' }); });
+      navScroll.addEventListener('scroll', updateNavArrows);
+      navScroll.addEventListener('wheel', function (e) {
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { navScroll.scrollLeft += e.deltaY; e.preventDefault(); }
+      }, { passive: false });
+      updateNavArrows();
+      window.addEventListener('resize', updateNavArrows);
+    })();
+  </script>
+</body>
+</html>

@@ -765,6 +765,31 @@ function renderAll() {
         h(CaretDownIcon)))));
   }
 
+  // ===== 应用框架：侧边菜单收起 / 展开（带侧边菜单的模版页通用） =====
+  // 按钮骑在侧边菜单右缘（样式在 theme.css 的 .af-sider-toggle）。收起状态写在 body 的 is-sider-collapsed 上，
+  // 宽度、菜单项、尺寸标注的收起样式都由这个类驱动；状态只在当前页面内保持（切换一级导航不丢），刷新后恢复展开。
+  (() => {
+    const sider = document.querySelector('.af-sider');
+    if (!sider || sider.querySelector('.af-sider-toggle-host')) return;
+    const host = document.createElement('div');
+    host.className = 'af-sider-toggle-host';
+    sider.appendChild(host);
+    // 45° 细线 chevron，与顶栏用户名的下拉箭头同一套线宽；方向靠 CSS 旋转
+    const ThinCaretLeft = () => h('svg', { className: 'af-icon', viewBox: '0 0 16 16', 'aria-hidden': 'true', focusable: 'false' },
+      h('path', { d: 'M9.75 4.25 6 8 9.75 11.75', fill: 'none', stroke: 'currentColor', strokeWidth: 1, strokeLinecap: 'round', strokeLinejoin: 'round' }));
+    function SiderToggle() {
+      const [collapsed, setCollapsed] = React.useState(false);
+      React.useEffect(() => {
+        document.body.classList.toggle('is-sider-collapsed', collapsed);
+      }, [collapsed]);
+      return h('button', {
+        type: 'button', className: 'af-sider-toggle', 'aria-expanded': !collapsed, title: collapsed ? '展开侧边菜单' : '收起侧边菜单',
+        'aria-label': collapsed ? '展开侧边菜单' : '收起侧边菜单', onClick: () => setCollapsed((v) => !v)
+      }, h(ThinCaretLeft));
+    }
+    createRoot(host).render(h(SiderToggle));
+  })();
+
   // ===== 报表模版（页面模版 › 报表）：查询卡片 + 报表卡片（分组表头、合计行、导出 / 打印） =====
   // 演示数据按查询条件确定地生成：同一个条件结果不变，条件变化时数字跟着变
   const UNITS = ['东城区执法支队', '西城区执法支队', '朝阳区执法支队', '海淀区执法支队', '丰台区执法支队', '石景山区执法支队', '通州区执法支队', '市局直属支队'];
@@ -1217,6 +1242,18 @@ function renderAll() {
     h(DraggerDemo, { key: 'disabled', disabled: true })
   ));
 }
+
+// ===== 原型页的运行环境：docs/design-preview/prototypes/ 下的页面加载这份组件包后，从 window.pk 取 React、antd 等写页面 =====
+// （规则见 skill 的 references/case/prototype-page.md）。命名空间在这里显式引入一次——上面各处用的是按名解构出来的组件
+window.pk = {
+  React,
+  ReactDOM: require('react-dom'),
+  createRoot,
+  antd: require('antd'),
+  icons: AntIcons,
+  dayjs,
+  locale: zhCN
+};
 
 window.__pkRender = renderAll;
 renderAll();
