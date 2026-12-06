@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>首页 · Pkuse Design 页面模版</title>
-  <link rel="stylesheet" href="assets/theme.css?v=145" />
+  <title>报表 · Pkuse Design 页面模版</title>
+  <link rel="stylesheet" href="assets/theme.css?v=150" />
 </head>
-<body class="app-frame scene-home" data-tpl="scene-home">
+<body class="app-frame scene-report" data-tpl="scene-report">
   <header class="lm-header af-header">
     <span class="lm-logo-icon"></span>
     <span class="lm-brand">产品研发部创新研发中心</span>
@@ -17,36 +17,19 @@
     </span>
     <span class="lm-actions" id="app-actions-mount"></span>
   </header>
-  <!-- 首页不渲染侧边菜单：af-body 只有主显示区，通栏 -->
   <div class="af-body">
+    <aside class="af-sider">
+      <div id="af-sider-menu-mount">正在加载菜单…</div>
+    </aside>
     <main class="af-content">
       <div class="af-inner">
-        <div class="home-grid">
-          <div class="home-stats" id="home-stats-mount">正在加载统计卡片…</div>
-
-          <section class="home-card">
-            <h4 class="home-card-title">待办事项</h4>
-            <div id="home-todo-mount">正在加载…</div>
-          </section>
-          <section class="home-card">
-            <h4 class="home-card-title">快捷入口</h4>
-            <div id="home-quick-mount">正在加载…</div>
-          </section>
-
-          <section class="home-card">
-            <h4 class="home-card-title">近期动态</h4>
-            <div id="home-activity-mount">正在加载…</div>
-          </section>
-          <section class="home-card">
-            <h4 class="home-card-title">通知公告</h4>
-            <div id="home-notices-mount">正在加载…</div>
-          </section>
-        </div>
+        <!-- 报表：查询卡片 + 报表卡片；规则见 skill 的 references/case/report-page.md -->
+        <div id="report-mount">正在加载报表（首次访问需加载本地依赖，约数秒）…</div>
       </div>
     </main>
   </div>
-  <script src="vendor/protable.js?v=145"></script>
-  <script src="assets/layout.js?v=145"></script>
+  <script src="vendor/protable.js?v=150"></script>
+  <script src="assets/layout.js?v=150"></script>
   <script>
     var navScroll = document.getElementById('app-nav-mount');
     var arrowL = document.getElementById('nav-arrow-left');

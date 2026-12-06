@@ -384,20 +384,24 @@
 .layout-mock .lm-menu > .on { position: relative; color: var(--primary); }
 .layout-mock .lm-menu > .on::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 9px; height: 2px; border-radius: 2px; background: var(--primary); }
 .lm-header .lm-tag { margin-left: auto; }
-.lm-actions { margin-left: auto; display: flex; align-items: center; color: rgba(0, 0, 0, 0.45); font-size: 16px; }
+.lm-actions { margin-left: auto; display: flex; align-items: center; color: rgba(0, 0, 0, 0.65); font-size: 16px; }
 /* 线框图顶栏不再有右侧操作区，标注标签靠自动外边距留在右端 */
 .layout-mock .lm-menu + .lm-tag { margin-left: auto; }
-/* 顶栏右侧操作区（内容由组件包渲染）：间距与悬停取值同 Ant Design Pro 顶栏的操作区——图标 16px、colorTextTertiary，悬停时 6px 内边距 + 3% 黑的浅底；
-   头像用 antd Avatar（28px）；Ai⁺ 徽标用 antd Tag（12px/20px、左右 7px、圆角 4px），只把底色换成蓝紫渐变 */
-.lm-action { display: inline-flex; align-items: center; justify-content: center; padding: 0 2px; cursor: pointer; border-radius: var(--radius); }
-.lm-action-icon > * { padding: 6px; border-radius: var(--radius); transition: background-color 0.2s; }
-.lm-action-icon:hover > * { background: rgba(0, 0, 0, 0.03); }
-.lm-action-tag { padding: 0; }
-.lm-actions .ant-tag.af-badge { margin-inline-end: 0; background: linear-gradient(135deg, #1677FF, #722ED1); color: #fff; cursor: pointer; }
-/* Pro 的头像项左右各留 16px；顶栏自身已有 16px 右内边距，这里只留左侧 */
-.lm-action-avatar { padding: 0 0 0 16px; }
-.lm-action-avatar > div { padding: 8px; display: flex; align-items: center; border-radius: var(--radius); cursor: pointer; transition: background-color 0.2s; }
-.lm-action-avatar > div:hover { background: rgba(0, 0, 0, 0.03); }
+/* 顶栏右侧操作区（内容由组件包渲染），按产品截图定：
+   AI 助手 / 帮助 / 通知 各是一个 40×40 的悬停区（图标 18px 居中、rgba(0,0,0,.65)），项间距 4px；
+   悬停时底色 rgba(245,245,245,.5)、圆角 6px，图标加深到 rgba(0,0,0,.88)。
+   用户项 = 头像（antd Avatar 32px）+ 用户名 + 下拉箭头，三者间距 10px，用户项左右内边距 12px */
+.lm-action { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 40px; height: 40px; margin: 0 2px; border-radius: var(--radius); cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+.lm-action:hover { background: rgba(245, 245, 245, 0.5); color: rgba(0, 0, 0, 0.88); }
+.lm-action .anticon { font-size: 18px; }
+/* 内联的两枚 SVG 图标按 1em 取尺寸，与 antd 图标同一套字号 */
+.lm-actions .af-icon { display: inline-flex; width: 1em; height: 1em; font-size: 18px; }
+.lm-actions .af-icon-caret { font-size: 16px; }
+/* 通知：Badge 包裹层收成图标本身的大小，小圆点才落在铃铛的右上角；Badge 自带文字色，这里改回继承，铃铛才跟其他图标同色 */
+.lm-action .ant-badge { display: inline-flex; line-height: 0; }
+.lm-actions .lm-action .ant-badge { color: inherit; }
+.lm-action-user { width: auto; padding: 0 12px; gap: 10px; }
+.lm-actions .af-user-name { color: rgba(0, 0, 0, 0.88); }
 .lm-tag { font-size: 11px; line-height: 16px; color: var(--text-secondary); background: var(--surface-layout); border: 1px solid var(--outline-variant); border-radius: 9999px; padding: 1px 8px; white-space: nowrap; }
 .lm-header .lm-tag { margin-left: 4px; }
 .lm-body { display: grid; grid-template-columns: 235px minmax(0, 1fr); min-height: 380px; }

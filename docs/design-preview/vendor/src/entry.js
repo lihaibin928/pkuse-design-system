@@ -738,17 +738,31 @@ function renderAll() {
     mountFrame('af-sider-menu-mount', h(FrameSider));
   }
 
-  // ===== 应用框架：顶栏右侧操作区，图标与样式取 Ant Design（帮助 QuestionCircleOutlined、通知 BellOutlined、头像 Avatar） =====
-  // 间距与悬停取值同 Ant Design Pro 顶栏的操作区，样式在 theme.css 的 .lm-actions 一组
+  // ===== 应用框架：顶栏右侧操作区——AI 助手、帮助、通知（带小圆点）、用户（头像 + 用户名 + 下拉箭头） =====
+  // 图标与组件取 Ant Design；尺寸、间距与悬停样式在 theme.css 的 .lm-actions 一组，规则见 references/case/app-frame.md。
+  // antd 没有同形状的两枚图标按产品截图内联 SVG：AI 助手是四角星 + 右下角小实心星（OpenAIOutlined 是花结标），
+  // 下拉箭头是 45° 细线 chevron（DownOutlined 的夹角更深）
+  const SparkleIcon = () => h('svg', { className: 'af-icon', viewBox: '0 0 18 18', 'aria-hidden': 'true', focusable: 'false' }, [
+    h('path', { key: 'star', d: 'M8.71 1.08C11.4 7.5 8.71 4.51 14.95 7.5C11.4 7.5 8.71 10.49 8.71 13.92C6.02 7.5 8.71 10.49 2.47 7.5C6.02 7.5 8.71 4.51 8.71 1.08Z',
+      fill: 'none', stroke: 'currentColor', strokeWidth: 1.1 }),
+    h('path', { key: 'spark', d: 'M14.92 11.28Q15.39 13.71 17.98 14.34Q15.39 14.97 14.92 17.4Q14.45 14.97 11.86 14.34Q14.45 13.71 14.92 11.28Z', fill: 'currentColor' })
+  ]);
+  const CaretDownIcon = () => h('svg', { className: 'af-icon af-icon-caret', viewBox: '0 0 16 16', 'aria-hidden': 'true', focusable: 'false' },
+    h('path', { d: 'M4.25 6 8 9.6 11.75 6', fill: 'none', stroke: 'currentColor', strokeWidth: 1, strokeLinecap: 'round', strokeLinejoin: 'round' }));
   const appActionsMount = document.getElementById('app-actions-mount');
   if (appActionsMount && !appActionsMount.dataset.pkInit) {
     appActionsMount.dataset.pkInit = '1';
-    createRoot(appActionsMount).render(h(ConfigProvider, { locale: zhCN }, h(React.Fragment, null,
-      h('span', { className: 'lm-action lm-action-tag', key: 'ai' }, h(Tag, { variant: 'filled', className: 'af-badge' }, 'Ai⁺')),
-      h('span', { className: 'lm-action lm-action-icon', key: 'help' }, h(AntIcons.QuestionCircleOutlined)),
-      h('span', { className: 'lm-action lm-action-icon', key: 'notice' }, h(AntIcons.BellOutlined)),
-      h('span', { className: 'lm-action lm-action-avatar', key: 'avatar' },
-        h('div', null, h(Avatar, { size: 28 }, '管'))))));
+    // 通知小圆点：4px 圆点 + 2px 白边（antd 默认 6px + 1px），走 Badge 的组件 Token
+    const actionTheme = { components: { Badge: { dotSize: 4, badgeShadowSize: 2 } } };
+    createRoot(appActionsMount).render(h(ConfigProvider, { locale: zhCN, theme: actionTheme }, h(React.Fragment, null,
+      h('span', { className: 'lm-action', key: 'ai' }, h(SparkleIcon)),
+      h('span', { className: 'lm-action', key: 'help' }, h(AntIcons.QuestionCircleOutlined)),
+      h('span', { className: 'lm-action', key: 'notice' },
+        h(Badge, { dot: true, color: 'var(--primary)', offset: [-1, 1] }, h(AntIcons.BellOutlined))),
+      h('span', { className: 'lm-action lm-action-user', key: 'user' },
+        h(Avatar, { size: 32, style: { background: 'rgba(22, 119, 255, 0.02)', color: 'var(--primary)', fontSize: 16, fontWeight: 500 } }, '张'),
+        h('span', { className: 'af-user-name' }, '张三'),
+        h(CaretDownIcon)))));
   }
 
   // ===== 报表模版（页面模版 › 报表）：查询卡片 + 报表卡片（分组表头、合计行、导出 / 打印） =====
