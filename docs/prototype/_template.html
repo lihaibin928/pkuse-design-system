@@ -4,12 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>页面名 · 产品名</title>
-  <link rel="stylesheet" href="../assets/theme.css?v=180" />
+  <link rel="stylesheet" href="../design-preview/assets/theme.css?v=180" />
 </head>
 <body class="app-frame proto-page">
   <!--
     原型页起始模板：复制成 <模块>-<页面>.html 再改，规则见 skill 的 references/case/prototype-page.md。
     组件包和样式直接引用设计规范仓库里现成的文件（预览站共用同一份），不要复制。
+    下面两个相对路径是按设计规范仓库的目录写的（页面在 docs/prototype/）；原型页放在别的项目时，按规则里的「带走原型」换成那边的路径。
     顶栏右侧操作区和侧边菜单的收起按钮由组件包自动挂上；顶栏一级导航、侧边菜单和页面内容在底部脚本里渲染。
   -->
   <header class="lm-header af-header">
@@ -30,7 +31,7 @@
       <div class="af-inner" id="proto-page-mount"></div>
     </main>
   </div>
-  <script src="../vendor/protable.js?v=180"></script>
+  <script src="../design-preview/vendor/protable.js?v=180"></script>
   <script>
     (function () {
       var pk = window.pk;                      // React、createRoot、antd、icons、dayjs、locale

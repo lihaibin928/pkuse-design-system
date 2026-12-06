@@ -25,6 +25,8 @@ PKUSE_HEADINGS = ["## Pkuse 生成规则", "### 色彩", "### 必守规则", "##
 # 导航「页面模版」的六个直达链接（layout.js）每一项都有规则文件
 TEMPLATE_PAGES = {"app-frame.md": "scene-frame.html", "home-page.md": "scene-home.html", "form-page.md": "scene-entry.html", "list-page.md": "scene-display.html", "report-page.md": "scene-report.html", "stats-page.md": "scene-stats.html"}
 PREVIEW = ROOT.parents[2] / "docs" / "design-preview"
+# 原型页统一放在当前项目的 docs/prototype/（用户 2026-12-06 定）；当前项目是设计规范仓库时，就是仓库的 docs/prototype/
+PROTOTYPE = ROOT.parents[2] / "docs" / "prototype"
 SCENES = PREVIEW / "scenes"
 
 
@@ -55,6 +57,11 @@ class SkillStructureTest(unittest.TestCase):
             self.assertIn(f"`{name}`", skill, name)
         self.assertIn("只读要做的场景对应的文件", skill)
         self.assertRegex(skill, r"场景规则覆盖.*Pkuse 生成规则覆盖 antd 基线")
+        # 原型页统一放在当前项目的 docs/prototype/（用户 2026-12-06 定）：SKILL.md 和 prototype-page.md 说法一致，旧位置不再出现
+        prototype_page = (ROOT / "references/case/prototype-page.md").read_text(encoding="utf-8")
+        for text in (skill, prototype_page):
+            self.assertIn("docs/prototype/", text)
+            self.assertNotIn("design-preview/prototypes", text)
 
     def test_skill_holds_pkuse_rules(self) -> None:
         skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
@@ -159,15 +166,21 @@ class SkillStructureTest(unittest.TestCase):
 
     @unittest.skipUnless((PREVIEW / "vendor/protable.js").is_file(), "预览站不在本仓库时跳过")
     def test_prototype_kit_lives_in_this_repo(self) -> None:
-        # 没有业务工程时，原型页靠本仓库的组件包、样式和起始模板（用户 2026-12-06）
+        # 原型页放在当前项目的 docs/prototype/（用户 2026-12-06 定）。当前项目是设计规范仓库时，页面靠本仓库的组件包、样式和起始模板：
+        # 组件包和样式留在预览站里，页面从 docs/prototype/ 用相对路径引用那一份
         prototype = (ROOT / "references/case/prototype-page.md").read_text(encoding="utf-8")
-        for phrase in ("docs/design-preview/prototypes/", "_template.html", "vendor/protable.js", "assets/theme.css"):
+        for phrase in ("_template.html", "vendor/protable.js", "assets/theme.css"):
             self.assertIn(phrase, prototype)
         entry = (PREVIEW / "vendor/src/entry.js").read_text(encoding="utf-8")
         self.assertIn("window.pk = {", entry)
-        template = PREVIEW / "prototypes" / "_template.html"
+        template = PROTOTYPE / "_template.html"
         self.assertTrue(template.is_file())
-        self.assertIn("../vendor/protable.js", template.read_text(encoding="utf-8"))
+        self.assertFalse((PREVIEW / "prototypes").exists())  # 预览站里的旧位置已撤
+        # 模板里引用的样式和脚本，从 docs/prototype/ 出发都要找得到，而且就是预览站共用的那两份
+        refs = {ref.split("?", 1)[0] for ref in re.findall(r'(?:href|src)="([^"]+)"', template.read_text(encoding="utf-8"))}
+        self.assertEqual(refs, {"../design-preview/assets/theme.css", "../design-preview/vendor/protable.js"})
+        for ref in refs:
+            self.assertTrue((PROTOTYPE / ref).is_file(), ref)
 
 
 if __name__ == "__main__":

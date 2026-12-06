@@ -1243,7 +1243,7 @@ function renderAll() {
   ));
 }
 
-// ===== 原型页的运行环境：docs/design-preview/prototypes/ 下的页面加载这份组件包后，从 window.pk 取 React、antd 等写页面 =====
+// ===== 原型页的运行环境：docs/prototype/ 下的页面加载这份组件包后，从 window.pk 取 React、antd 等写页面 =====
 // （规则见 skill 的 references/case/prototype-page.md）。命名空间在这里显式引入一次——上面各处用的是按名解构出来的组件
 window.pk = {
   React,
