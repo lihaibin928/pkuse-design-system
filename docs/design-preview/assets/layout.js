@@ -82,8 +82,7 @@
         var file = t[0].split('/').pop();   // 切换条里是同目录的相对链接
         var on = file === tplCurrent;
         return '<a' + (on ? ' class="active" aria-current="page"' : '') + ' href="' + file + '.html">' + t[1] + '</a>';
-      }).join('') +
-      '<a class="tpl-bar-back" href="../principles.html">返回设计规范</a>';
+      }).join('');
     document.body.insertBefore(tplBar, document.body.firstChild);
     document.body.classList.add('has-tpl-bar');
   }

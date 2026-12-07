@@ -36,7 +36,7 @@ SEM_EXAMPLE = re.compile(
 )
 
 # Pkuse 对各组件的用法约定不写在这里：组件文件只保留 antd 官方内容，项目规则统一放在 SKILL.md
-# 的「组件使用约定」一节（DESIGN.md 只是 antd 官方 design.md 的译文，不放项目规则），各场景的页面规则在 references/case/。
+# 的「组件使用约定」一节（DESIGN.md 只是 antd 官方 design.md 的译文，不放项目规则），各场景的页面规则在 references/scenes/。
 
 
 def split_by(pattern: re.Pattern[str], text: str) -> list[tuple[re.Match[str], str]]:

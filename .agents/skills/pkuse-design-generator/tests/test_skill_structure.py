@@ -4,10 +4,11 @@ import re
 import unittest
 
 ROOT = Path(__file__).parents[1]
-# 场景规则：case/ 下一个场景一个文件。没有 INDEX.md——场景索引、读法与优先级写在 SKILL.md 里（用户 2026-12-04 定的结构）
-CASE_FILES = ("app-frame.md", "home-page.md", "form-page.md", "list-page.md", "report-page.md", "stats-page.md", "prototype-page.md")
+# 场景规则：references/scenes/ 下一个场景一个规则 md；同名模版 html 在 references/prototype/。没有 INDEX.md——场景索引、读法与优先级写在 SKILL.md 里
+SCENE_NAMES = ("scene-frame", "scene-home", "scene-entry", "scene-display", "scene-report", "scene-stats")
+SCENE_RULES = tuple(f"{scene}.md" for scene in SCENE_NAMES)
 # DESIGN.md 的规范内容与 Ant Design 官方 design.md 保持一致：front-matter 的 Token 值与官方相同，之后是官方的九个
-# 二级标题；只有 name、description 和正文里四句自我表述按 Pkuse Design 写（用户 2026-12-04 逐处指定）。
+# 二级标题；只有 name、description 和正文里四句自我表述按 Pkuse Design 写。
 # Pkuse 自己的规则不在里面：「DESIGN.md 内容和 Ant Design 官方保持一致，不一致的提取到 SKILL.md」
 BASELINE_HEADINGS = [
     "## 概述",
@@ -21,12 +22,10 @@ BASELINE_HEADINGS = [
     "## 定制",
 ]
 PKUSE_HEADINGS = ["## Pkuse 生成规则", "### 色彩", "### 必守规则", "### 组件使用约定"]
-# 一个页面模版对应 case/ 里一个规则文件（用户 2026-12-04）：规则文件头部注释写明对应的模版页；模版页统一放在预览站的 scenes/ 下，
-# 导航「页面模版」的六个直达链接（layout.js）每一项都有规则文件
-TEMPLATE_PAGES = {"app-frame.md": "scene-frame.html", "home-page.md": "scene-home.html", "form-page.md": "scene-entry.html", "list-page.md": "scene-display.html", "report-page.md": "scene-report.html", "stats-page.md": "scene-stats.html"}
+# 规则在 references/scenes/，模版页在 references/prototype/，同名对应；预览站另有一份给人看，内容只差资源路径
 PREVIEW = ROOT.parents[2] / "docs" / "design-preview"
-# 原型页统一放在当前项目的 docs/prototype/（用户 2026-12-06 定）；当前项目是设计规范仓库时，就是仓库的 docs/prototype/
-PROTOTYPE = ROOT.parents[2] / "docs" / "prototype"
+# 原型页统一放在当前项目的 docs/prototype/；设计规范仓库只提供规则、组件包和样式，不往里写原型（起始模板随 skill 打包）
+PROTOTYPE = ROOT / "references" / "prototype"
 SCENES = PREVIEW / "scenes"
 
 
@@ -37,9 +36,12 @@ class SkillStructureTest(unittest.TestCase):
         self.assertIn("qiankun", skill.lower())
         self.assertIn("后台", skill)
         self.assertTrue((ROOT / "references/DESIGN.md").is_file())
-        for name in CASE_FILES:
-            self.assertTrue((ROOT / "references/case" / name).is_file(), name)
-        self.assertFalse((ROOT / "references/case/INDEX.md").exists())
+        for name in SCENE_RULES:
+            self.assertTrue((ROOT / "references/scenes" / name).is_file(), name)
+        # references/scenes/ 只放场景规则：文件集合恰好等于场景清单，没有 prototype-page.md 这类非场景文件
+        self.assertEqual(sorted(p.name for p in (ROOT / "references/scenes").glob("*.md")), sorted(SCENE_RULES))
+        self.assertFalse(list((ROOT / "references/scenes").glob("*.html")))
+        self.assertFalse((ROOT / "references/scenes/INDEX.md").exists())
         self.assertFalse((ROOT / "references/rule").exists())
         self.assertTrue((ROOT / "references/antd/llms-full-cn.txt").is_file())
         self.assertTrue((ROOT / "references/antd/llms-semantic-cn.md").is_file())
@@ -49,19 +51,20 @@ class SkillStructureTest(unittest.TestCase):
         self.assertGreaterEqual(len(list((ROOT / "references/antd/components").glob("*.md"))), 60)
         self.assertIn("components/INDEX.md", skill)
         self.assertIn("不要整份阅读", skill)
-        # SKILL.md 定义边界和操作方法：场景规则的细节在 references/case/，这里只留指引和通用的 Pkuse 生成规则
-        self.assertIn("references/case/", skill)
+        # SKILL.md 定义边界和操作方法：场景规则的细节在 references/scenes/，这里只留指引和通用的 Pkuse 生成规则
+        self.assertIn("references/scenes/", skill)
         self.assertNotIn("235px", skill)  # 页面规则的具体数值只出现在场景文件里，SKILL.md 不重复
         # 场景索引在 SKILL.md：每个场景文件都要列出，并写明读法与优先级
-        for name in CASE_FILES:
+        for name in SCENE_RULES:
             self.assertIn(f"`{name}`", skill, name)
         self.assertIn("只读要做的场景对应的文件", skill)
         self.assertRegex(skill, r"场景规则覆盖.*Pkuse 生成规则覆盖 antd 基线")
-        # 原型页统一放在当前项目的 docs/prototype/（用户 2026-12-06 定）：SKILL.md 和 prototype-page.md 说法一致，旧位置不再出现
-        prototype_page = (ROOT / "references/case/prototype-page.md").read_text(encoding="utf-8")
-        for text in (skill, prototype_page):
-            self.assertIn("docs/prototype/", text)
-            self.assertNotIn("design-preview/prototypes", text)
+        # 原型页统一放在当前项目的 docs/prototype/，旧位置不再出现
+        self.assertIn("docs/prototype/", skill)
+        self.assertNotIn("design-preview/prototypes", skill)
+        # 原型页的组件包和样式随 skill 打包
+        self.assertTrue((ROOT / "references/prototype/vendor/protable.js").is_file())
+        self.assertTrue((ROOT / "references/prototype/assets/theme.css").is_file())
 
     def test_skill_holds_pkuse_rules(self) -> None:
         skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
@@ -72,14 +75,13 @@ class SkillStructureTest(unittest.TestCase):
             "Pkuse Design 是北大软件的企业级 React UI 设计系统",
             "品牌主色固定为 Ant Design 默认蓝 `#1677FF`",
             "不能当品牌色、顶栏、侧栏、页面底色或主按钮",
-            "同一个决策面上只保留一个主按钮",
             "`App.useApp()`",
             '虚线按钮用 `variant="dashed"`',
             "语义槽 `classNames` / `styles`",
             "`optionFilterProp`",
             "校验失败定位到字段，保留已输入内容",
-            "默认不做斑马纹",
-            "`references/case/app-frame.md`「应用框架」",
+            "列表主界面用表格",
+            "`references/scenes/scene-frame.md`「应用框架」",
             "空数据保留查询区",
         ):
             self.assertIn(phrase, skill)
@@ -117,33 +119,42 @@ class SkillStructureTest(unittest.TestCase):
         self.assertNotIn("ant-design-v6.md", design)  # 英文原文快照已移除
         self.assertFalse((ROOT / "references/ant-design-v6.md").exists())
         # 各场景文件：只有一个一级标题，没有四级以上标题
-        for name in CASE_FILES:
-            lines = (ROOT / "references/case" / name).read_text(encoding="utf-8").splitlines()
+        for name in SCENE_RULES:
+            lines = (ROOT / "references/scenes" / name).read_text(encoding="utf-8").splitlines()
             hs = [l for l in lines if l.startswith("#")]
             self.assertEqual(sum(1 for l in hs if l.startswith("# ")), 1, name)
             self.assertFalse(any(l.startswith("####") for l in hs), name)
         # 通用规则在 SKILL.md：场景文件不再把读者指向 DESIGN.md 的 Pkuse 规则
-        prototype_page = (ROOT / "references/case/prototype-page.md").read_text(encoding="utf-8")
-        self.assertNotIn("../DESIGN.md", prototype_page)
-        self.assertIn("../SKILL.md", prototype_page)
-        # 用户 2026-12-04 确认：新增 / 编辑是独立页面
-        self.assertIn("新增 / 编辑是独立页面", (ROOT / "references/case/list-page.md").read_text(encoding="utf-8"))
+        for name in SCENE_RULES:
+            self.assertNotIn("../DESIGN.md", (ROOT / "references/scenes" / name).read_text(encoding="utf-8"), name)
+        # 新增 / 编辑是独立页面
+        self.assertIn("新增 / 编辑是独立页面", (ROOT / "references/scenes/scene-display.md").read_text(encoding="utf-8"))
+
+    def test_each_template_page_pairs_with_one_case_file(self) -> None:
+        # 规则在 references/scenes/，模版页在 references/prototype/，同名对应；规则头部指向模版页
+        for scene in SCENE_NAMES:
+            rule = (ROOT / "references/scenes" / f"{scene}.md").read_text(encoding="utf-8")
+            self.assertIn(f"references/prototype/{scene}.html", rule, scene)
+            self.assertTrue((ROOT / "references/prototype" / f"{scene}.html").is_file(), scene)
 
     @unittest.skipUnless((PREVIEW / "assets/layout.js").is_file(), "预览站不在本仓库时跳过")
-    def test_each_template_page_pairs_with_one_case_file(self) -> None:
-        # 规则文件 → 模版页：文件在 scenes/ 下，且写进了导航「页面模版」
+    def test_preview_template_pages_match_skill(self) -> None:
+        # 预览站的「页面模版」导航列着六页（给人看的那份）；skill 里的副本只差资源路径和缓存版本号
         nav_text = (PREVIEW / "assets/layout.js").read_text(encoding="utf-8")
         block = re.search(r"\['scenes', '页面模版', \[(.*?)\]\]", nav_text, re.S)
         self.assertIsNotNone(block)
         listed = [f"{page_id}.html" for page_id in re.findall(r"\['(?:scenes/)?([a-z0-9-]+)',", block.group(1))]
-        for case_name, page in TEMPLATE_PAGES.items():
-            self.assertIn(f"scenes/{page}", (ROOT / "references/case" / case_name).read_text(encoding="utf-8"), case_name)
-            self.assertTrue((SCENES / page).is_file(), page)
-            self.assertIn(page, listed, page)
-        # 模版页 → 规则文件：导航里每一项都对应一个规则文件，不多也不少（一个场景一个页面，不设目录页——用户 2026-12-05 定、2026-12-06 重申；
-        # 同日模版页收进 scenes/ 文件夹，六个直达链接在新标签页打开）
-        self.assertCountEqual(listed, TEMPLATE_PAGES.values())
+        self.assertCountEqual(listed, [f"{scene}.html" for scene in SCENE_NAMES])
         self.assertFalse((SCENES / "index.html").exists())
+
+        def normalize(text: str) -> str:
+            text = re.sub(r"\?v=\d+", "", text)
+            return re.sub(r"(?:\.\./)+(?=assets/|vendor/)", "", text)
+
+        for scene in SCENE_NAMES:
+            preview_html = (SCENES / f"{scene}.html").read_text(encoding="utf-8")
+            skill_html = (ROOT / "references/prototype" / f"{scene}.html").read_text(encoding="utf-8")
+            self.assertEqual(normalize(skill_html), normalize(preview_html), scene)
 
     def test_component_files_drop_abstract_dom_and_keep_when_to_use(self) -> None:
         button = (ROOT / "references/antd/components/button.md").read_text(encoding="utf-8")
@@ -156,7 +167,7 @@ class SkillStructureTest(unittest.TestCase):
             self.assertNotIn("Abstract DOM Structure", text, path.name)
             # 组件文件只保留 antd 官方内容：Pkuse 的用法约定统一放在 SKILL.md 的「组件使用约定」
             self.assertNotIn("## PKUSE", text, path.name)
-            self.assertNotIn("references/case/", text, path.name)
+            self.assertNotIn("references/scenes/", text, path.name)
         # 组件索引把读者指向 Pkuse 规则的位置（SKILL.md），而不是场景文件、DESIGN.md 或已删除的 rule/global.md
         components_index = (ROOT / "references/antd/components/INDEX.md").read_text(encoding="utf-8")
         self.assertIn("SKILL.md", components_index)
@@ -165,22 +176,28 @@ class SkillStructureTest(unittest.TestCase):
         self.assertNotIn("references/DESIGN.md", components_index)
 
     @unittest.skipUnless((PREVIEW / "vendor/protable.js").is_file(), "预览站不在本仓库时跳过")
-    def test_prototype_kit_lives_in_this_repo(self) -> None:
-        # 原型页放在当前项目的 docs/prototype/（用户 2026-12-06 定）。当前项目是设计规范仓库时，页面靠本仓库的组件包、样式和起始模板：
-        # 组件包和样式留在预览站里，页面从 docs/prototype/ 用相对路径引用那一份
-        prototype = (ROOT / "references/case/prototype-page.md").read_text(encoding="utf-8")
-        for phrase in ("_template.html", "vendor/protable.js", "assets/theme.css"):
-            self.assertIn(phrase, prototype)
-        entry = (PREVIEW / "vendor/src/entry.js").read_text(encoding="utf-8")
-        self.assertIn("window.pk = {", entry)
+    def test_prototype_template_and_kit(self) -> None:
+        # 起始模板、组件包和样式随 skill 打包；预览站那份是源，skill 里的副本必须一致
         template = PROTOTYPE / "_template.html"
         self.assertTrue(template.is_file())
+        # 模板里的相对路径按原型页所在项目写，复制后不用改
+        text = template.read_text(encoding="utf-8")
+        for ref in ("../vendor/protable.js", "../assets/theme.css"):
+            self.assertIn(ref, text)
+        # 组件包和样式副本与预览站逐字节一致（忽略本地工具状态）
+        self.assertEqual((PROTOTYPE / "vendor/protable.js").read_bytes(), (PREVIEW / "vendor/protable.js").read_bytes())
+        for path in sorted((PREVIEW / "assets").rglob("*")):
+            rel = path.relative_to(PREVIEW / "assets")
+            if not path.is_file() or any(part.startswith(".") for part in rel.parts):
+                continue
+            copy = PROTOTYPE / "assets" / rel
+            self.assertTrue(copy.is_file(), rel)
+            self.assertEqual(copy.read_bytes(), path.read_bytes(), rel)
+        entry = (PREVIEW / "vendor/src/entry.js").read_text(encoding="utf-8")
+        self.assertIn("window.pk = {", entry)
         self.assertFalse((PREVIEW / "prototypes").exists())  # 预览站里的旧位置已撤
-        # 模板里引用的样式和脚本，从 docs/prototype/ 出发都要找得到，而且就是预览站共用的那两份
-        refs = {ref.split("?", 1)[0] for ref in re.findall(r'(?:href|src)="([^"]+)"', template.read_text(encoding="utf-8"))}
-        self.assertEqual(refs, {"../design-preview/assets/theme.css", "../design-preview/vendor/protable.js"})
-        for ref in refs:
-            self.assertTrue((PROTOTYPE / ref).is_file(), ref)
+        # SKILL.md 指向 skill 里的起始模板和组件包
+        self.assertIn("references/prototype/", (ROOT / "SKILL.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

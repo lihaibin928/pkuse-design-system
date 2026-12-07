@@ -77,7 +77,7 @@ function batchDelete() {
   if (actionRef.current && actionRef.current.reload) actionRef.current.reload();
 }
 
-// ===== 应用框架模版的数据：一级导航下的业务模块及其菜单（对应 skill 的 references/case/app-frame.md）=====
+// ===== 应用框架模版的数据：一级导航下的业务模块及其菜单（对应 skill 的 references/scenes/scene-frame.md）=====
 // 「首页」直达首页内容、不渲染侧边菜单，所以不在模块列表里
 const FRAME_HOME = '首页';
 const FRAME_MODULES = [
@@ -631,7 +631,7 @@ function renderAll() {
         })));
   }
 
-  // ===== 首页模版（页面模版 › 首页，对应 skill 的 references/case/home-page.md）=====
+  // ===== 首页模版（页面模版 › 首页，对应 skill 的 references/scenes/scene-home.md）=====
   // 首页不渲染侧边菜单、主显示区通栏；内容自上而下：数据概览 → 待办事项 + 快捷入口 → 近期动态 + 通知公告
   if (document.body.classList.contains('scene-home')) {
     const mountHome = (id, node) => {
@@ -739,7 +739,7 @@ function renderAll() {
   }
 
   // ===== 应用框架：顶栏右侧操作区——AI 助手、帮助、通知（带小圆点）、用户（头像 + 用户名 + 下拉箭头） =====
-  // 图标与组件取 Ant Design；尺寸、间距与悬停样式在 theme.css 的 .lm-actions 一组，规则见 references/case/app-frame.md。
+  // 图标与组件取 Ant Design；尺寸、间距与悬停样式在 theme.css 的 .lm-actions 一组，规则见 references/scenes/scene-frame.md。
   // antd 没有同形状的两枚图标按产品截图内联 SVG：AI 助手是四角星 + 右下角小实心星（OpenAIOutlined 是花结标），
   // 下拉箭头是 45° 细线 chevron（DownOutlined 的夹角更深）
   const SparkleIcon = () => h('svg', { className: 'af-icon', viewBox: '0 0 18 18', 'aria-hidden': 'true', focusable: 'false' }, [
@@ -1244,7 +1244,7 @@ function renderAll() {
 }
 
 // ===== 原型页的运行环境：docs/prototype/ 下的页面加载这份组件包后，从 window.pk 取 React、antd 等写页面 =====
-// （规则见 skill 的 references/case/prototype-page.md）。命名空间在这里显式引入一次——上面各处用的是按名解构出来的组件
+// （规则见 skill 的 SKILL.md「原型页面模式」）。命名空间在这里显式引入一次——上面各处用的是按名解构出来的组件
 window.pk = {
   React,
   ReactDOM: require('react-dom'),

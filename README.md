@@ -7,10 +7,7 @@
 
 **北大软件的企业级 UI 设计系统，以 Ant Design v6 为基线。**
 
-这个仓库有两样东西：
-
-- 一套在浏览器里看的设计规范，告诉你后台页面应该长什么样。
-- 一个 skill。skill 是一份写给 AI 的工作说明，交给 AI，它就按这套规范帮你把页面做出来。
+这套设计系统配了一个 skill：一份写给 AI 的工作说明。把它交给 AI，你只要提需求——一句话、一个参考页面或一张截图——AI 就按这套规范帮你把后台页面做出来。
 
 规范本身不写在 README 里，打开预览站看。
 
@@ -77,7 +74,8 @@
 pkuse-design-system/
 |-- .agents/skills/pkuse-design-generator/   # skill：教 AI 按规范做页面
 |   |-- SKILL.md                            # 怎么用，以及所有页面都要守的规则
-|   |-- references/case/                    # 每类页面各自的规则
+|   |-- references/scenes/                  # 每类页面的规则
+|   |-- references/prototype/               # 原型模板、页面模版、组件包和样式
 |   |-- references/DESIGN.md                # Ant Design 官方规范（中文）
 |   |-- references/antd/                    # Ant Design 的官方资料
 |   |-- scripts/、tests/                    # 自动检查用的工具
@@ -86,8 +84,6 @@ pkuse-design-system/
 |   |-- index.html                          # 入口，双击它就能打开
 |   |-- scenes/                             # 六类页面模版
 |   |-- …                                   # 设计原则、设计令牌、布局、组件等页面
-|
-|-- docs/prototype/                         # AI 做出来的原型页
 ```
 
 ---
@@ -196,24 +192,25 @@ skill 在 `.agents/skills/pkuse-design-generator/`。能识别这个目录的 AI
 | 你要加的内容 | 写到哪 |
 | --- | --- |
 | 所有页面都适用的规则 | `SKILL.md` 的「Pkuse 生成规则」 |
-| 只属于某个场景的规则 | `references/case/` 里对应的文件 |
+| 只属于某个场景的规则 | `references/scenes/` 里对应的文件 |
 | antd 官方内容 | 不手写。更新快照后运行 `python scripts/split_antd_docs.py` |
 
-规则里注明依据（如「用户 2026-12-06 确认」），以后才判断得了能不能改。
+规则里不写依据和日期，依据留在 git 提交记录里。
 
 ### 禁止改动项
 
 - `references/antd/components/`：脚本生成，手改会被冲掉。
-- `references/DESIGN.md`：和 antd 官方保持一致，Pkuse 的规则不放这里。
+- `references/DESIGN.md`：在 Ant Design 官方 design.md 基础上自定义的规范，具体项目规则不放这里。
 
 ### 不要手改的文件
 
 - `docs/design-preview/vendor/protable.js`：构建产物，要改就改 `vendor/src/entry.js` 再重新构建，见下文「重建组件包」。
+- `references/prototype/vendor/`、`references/prototype/assets/`：从预览站那份同步的副本，不要单独改；源头改了复制过去，测试会检查一致。
 
 ### 改了预览站之后
 
-1. 同步对应的规则文件。一个页面模版对应一个规则文件，测试会检查。
-2. 改了 `theme.css`、`layout.js` 或组件包，把各页面里 `?v=` 的数字统一加一个数。
+1. 同步对应的规则文件和模版页：规则在 `references/scenes/<名字>.md`，模版页从预览站那份复制到 `references/prototype/<名字>.html`，只把资源路径换成 `assets/…`、`vendor/…`，测试会检查。
+2. 改了 `theme.css`、`layout.js` 或组件包，把各页面里 `?v=` 的数字统一加一个数（预览页、模版页和 skill 的 `references/prototype/_template.html`）；改了 `theme.css` 或切图字体，同步到 skill 的 `references/prototype/assets/`（测试会检查一致）。
 3. 跑测试。
 
 要补充场景规则或页面模版，也按这个顺序：先改预览站，再同步规则，最后跑测试。
@@ -229,6 +226,8 @@ npm install        # 首次
 npm run build
 ```
 
+构建产物在 `docs/design-preview/vendor/protable.js`；skill 里有一份副本（`references/prototype/vendor/protable.js`），构建后复制过去，测试会检查两份一致。
+
 ### 运行测试
 
 ```bash
@@ -237,4 +236,4 @@ cd .agents/skills/pkuse-design-generator
 python3 -m unittest discover -s tests -p "test_*.py"
 ```
 
-测试覆盖两部分：skill 的目录结构和规则配对（比如每个页面模版都有对应的规则文件、`DESIGN.md` 和官方保持一致、原型页的起始模板在位），以及校验脚本本身。
+测试覆盖 skill 的目录结构和规则配对（比如每个页面模版都有对应的规则文件、`DESIGN.md` 以官方 design.md 为基础、原型页的起始模板在位），以及模版页、组件包和样式副本与预览站一致。
