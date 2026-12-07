@@ -24,13 +24,13 @@
 - 从属关系：应用 → 顶栏一级导航（nav）→ 侧边菜单项（subnav）→ 页面（主显示区）。侧边菜单只放当前业务模块的菜单，不显示分组标签；详情页从列表页进入，不单独占菜单项。
 - 当前项标识：侧边菜单当前项为通栏实色 `#0C76F0`、圆角 5px 的蓝条，白字白图标；顶栏当前项为主色文字加 2px 主色短下划线（距底 9px、左右缩进 14px）。
 
-框架壳的最小结构（原型页直接挂在 `<body>` 上，React 实现挂在应用根布局容器上，结构相同；整页不滚动，滚动只发生在主显示区）：
+框架壳的最小结构（原型页直接挂在 `<body>` 上，React 实现挂在应用根布局容器上，结构相同；整页不滚动，滚动只发生在主显示区，以及菜单过长时的侧边菜单区）：
 
 ```html
 <body class="app-frame">                    <!-- height: 100vh；纵向 flex；overflow: hidden -->
   <header class="app-header">…</header>    <!-- 高 60px；flex-shrink: 0 -->
-  <div class="app-body">                    <!-- flex: 1；grid: var(--sider-w) minmax(0, 1fr)，--sider-w 展开为 235px、收起为 43px；min-height: 0；overflow: hidden -->
-    <aside class="app-sider">…</aside>      <!-- 宽 235px，可收起到 43px；自身不裁切，菜单过长时菜单区滚动 -->
+  <div class="app-body">                    <!-- flex: 1；grid: var(--sider-w) minmax(0, 1fr) / minmax(0, 1fr)，--sider-w 展开为 235px、收起为 43px；min-height: 0；overflow: hidden -->
+    <aside class="app-sider">…</aside>      <!-- 宽 235px，可收起到 43px；min-height: 0；自身不裁切，菜单过长时菜单区滚动 -->
     <main class="app-content">              <!-- overflow-y: auto；内边距 10px；背景 #F7FBFF -->
       <section class="app-card">…</section> <!-- 页面内容：白卡片，8px 圆角 -->
     </main>
@@ -65,6 +65,7 @@
   - 菜单项保留 `title`，收起后悬停图标即见菜单名。
   - 侧边菜单自身不裁切（圆钮要探出右缘），菜单过长时由菜单区滚动、底部留出圆钮的位置。首页不渲染侧边菜单，圆钮一并不出现。
   - 收起状态用根节点上的 `is-sider-collapsed` 类表达（原型页挂 `<body>`，业务工程的 React 实现挂应用根布局容器），切换一级导航时保持；预览里刷新后恢复展开，是否跨会话记住由项目决定。
+- 菜单过长时在菜单区滚动（用户 2026-12-07 反馈「菜单过多时无法滑动」后修复）：只给菜单区写 `overflow-y: auto` 不够，必须同时满足两条——`.app-body` 的网格行高固定为容器高度（`grid-template-rows: minmax(0, 1fr)`），侧边菜单作为网格项允许收缩（`min-height: 0`）。缺了任何一条，网格行高和网格项的最小高度都会跟着菜单内容走，菜单一多侧边菜单和主显示区就一起被撑高：菜单区没有可滚动的空间，主显示区下方的内容也滚不到。预览站的 `theme.css` 已带上这两条；在业务工程里自己实现框架样式时也要带上。
 
 主显示区：
 

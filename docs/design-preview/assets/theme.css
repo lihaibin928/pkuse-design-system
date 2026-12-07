@@ -446,11 +446,14 @@
 .lm-search .anticon { color: #4E5969; }
 .af-header { position: sticky; top: 0; z-index: 30; flex-shrink: 0; }
 /* 侧边菜单可收起：宽度走 --sider-w（展开 235px，收起 43px），主显示区随之变宽（0.2s 过渡）。
-   侧边菜单自身不裁切——收起按钮要探出右缘；菜单过长时由菜单区（预览模版页是 #af-sider-menu-mount，原型页是 .af-sider-menu）滚动，底部留出按钮的位置 */
+   侧边菜单自身不裁切——收起按钮要探出右缘；菜单过长时由菜单区（预览模版页是 #af-sider-menu-mount，原型页是 .af-sider-menu）滚动，底部留出按钮的位置。
+   菜单区要能滚动，还必须同时满足下面两条（2026-12-07 修复）：.af-body 的网格行高固定为容器高度（grid-template-rows: minmax(0, 1fr)），
+   .af-sider 作为网格项允许收缩（min-height: 0）。缺任何一条，行高和网格项的最小高度都会跟着菜单内容走，菜单一多侧边菜单和主显示区就一起被撑高，
+   菜单区没有可滚动的空间，主显示区下方的内容也滚不到 */
 .app-frame { --sider-w: 235px; }
 .app-frame.is-sider-collapsed { --sider-w: 43px; }
-.af-body { flex: 1; display: grid; grid-template-columns: var(--sider-w) minmax(0, 1fr); align-items: stretch; min-height: 0; overflow: hidden; transition: grid-template-columns 0.2s cubic-bezier(0.645, 0.045, 0.355, 1); }
-.af-sider { position: relative; z-index: 1; display: flex; flex-direction: column; background: #F2F7FD url("layout-sider.svg") no-repeat left -12px bottom -14px; background-size: 112% 108%; padding: 13px 0 0; font-size: 16px; box-shadow: 0 4px 7.8px rgba(0, 46, 98, 0.21); }
+.af-body { flex: 1; display: grid; grid-template-columns: var(--sider-w) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: stretch; min-height: 0; overflow: hidden; transition: grid-template-columns 0.2s cubic-bezier(0.645, 0.045, 0.355, 1); }
+.af-sider { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 0; background: #F2F7FD url("layout-sider.svg") no-repeat left -12px bottom -14px; background-size: 112% 108%; padding: 13px 0 0; font-size: 16px; box-shadow: 0 4px 7.8px rgba(0, 46, 98, 0.21); }
 #af-sider-menu-mount, .af-sider-menu { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-bottom: 44px; }
 .af-sider .af-group { padding: 8px 31px 6px; color: var(--text-secondary); font-size: 13px; }
 .af-sider a.af-menu-item:hover { background: rgba(12, 118, 240, 0.08); }
